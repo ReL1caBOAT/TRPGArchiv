@@ -1,0 +1,15 @@
+{
+  "name": "档案室",
+  "short_name": "档案室",
+  "description": "TRPG 跑团记录整理 · 本地档案",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4eddb",
+  "theme_color": "#f4eddb",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
