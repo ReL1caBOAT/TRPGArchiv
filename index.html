@@ -2254,12 +2254,18 @@ function applyAndSaveTheme(t){
   renderThemePanel();
   save();
 }
-function loadState(){
-  var raw=null;
-  try{ raw=localStorage.getItem(KEY); }catch(e){ raw=null; }
-  if(!raw) return {profile:emptyProfile(),entries:[],chars:[],demo:false,customTags:[],listView:"brief",charView:"brief",theme:normalizeTheme(null)};
+function blankState(){
+  return {profile:emptyProfile(),entries:[],chars:[],demo:false,customTags:[],listView:"brief",charView:"brief",theme:normalizeTheme(null)};
+}
+function stateFromRaw(raw){
+  if(!raw) return blankState();
+  var o=raw;
+  if(typeof raw==="string"){
+    try{ o=JSON.parse(raw); }catch(e){ return blankState(); }
+  }
+  if(!o||typeof o!=="object") return blankState();
   try{
-    var o=JSON.parse(raw), prof=normalizeProfile(o.profile);
+    var prof=normalizeProfile(o.profile);
     // 旧版示例档案里的“林默 / 默”换成中性的默认身份
     if(o.demo && (prof.name==="林默"||!prof.name)){ prof.name="玩家"; prof.alias=""; }
     return {
@@ -2273,8 +2279,18 @@ function loadState(){
       theme:normalizeTheme(o.theme)
     };
   }catch(e){
-    return {profile:emptyProfile(),entries:[],chars:[],demo:false,customTags:[],listView:"brief",charView:"brief",theme:normalizeTheme(null)};
+    return blankState();
   }
+}
+function loadState(){
+  var raw=null, ts=0;
+  try{ raw=localStorage.getItem(KEY); }catch(e){ raw=null; }
+  var st=stateFromRaw(raw);
+  if(raw){
+    try{ ts=Number(JSON.parse(raw).savedAt||0)||0; }catch(e){ ts=0; }
+  }
+  memStamp=ts;
+  return st;
 }
 function normalizeEntry(e){
   if(!e||typeof e!=="object") return null;
@@ -2350,9 +2366,68 @@ function normalizeCharView(v){
 var state=loadState();
 applyTheme(state.theme);
 if(document.fonts&&document.fonts.load){ document.fonts.load('16px "Fusion Pixel 12px Proportional Simplified Chinese"').catch(function(){}); }
+var memStamp=0;
+var IDB_NAME="coc.archive.db", IDB_STORE="kv", IDB_KEY="state";
+var idbPromise=null;
+function idbOpen(){
+  if(idbPromise) return idbPromise;
+  idbPromise=new Promise(function(res,rej){
+    try{
+      if(!window.indexedDB){ rej(new Error("no indexeddb")); return; }
+      var req=indexedDB.open(IDB_NAME,1);
+      req.onupgradeneeded=function(){ var db=req.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); };
+      req.onsuccess=function(){ res(req.result); };
+      req.onerror=function(){ rej(req.error||new Error("open failed")); };
+      req.onblocked=function(){ rej(new Error("blocked")); };
+    }catch(e){ rej(e); }
+  });
+  return idbPromise;
+}
+function idbPut(payload){
+  idbOpen().then(function(db){
+    try{
+      var tx=db.transaction(IDB_STORE,"readwrite");
+      tx.objectStore(IDB_STORE).put(payload,IDB_KEY);
+    }catch(e){}
+  }).catch(function(){});
+}
+function idbGet(){
+  return idbOpen().then(function(db){
+    return new Promise(function(res,rej){
+      try{
+        var req=db.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess=function(){ res(req.result||null); };
+        req.onerror=function(){ rej(req.error); };
+      }catch(e){ rej(e); }
+    });
+  });
+}
+function payloadOf(){
+  return {profile:state.profile,entries:state.entries,chars:state.chars,demo:!!state.demo,customTags:state.customTags,listView:normalizeListView(state.listView),charView:normalizeCharView(state.charView),theme:state.theme,savedAt:Date.now()};
+}
 function save(){
-  try{ localStorage.setItem(KEY,JSON.stringify({profile:state.profile,entries:state.entries,chars:state.chars,demo:!!state.demo,customTags:state.customTags,listView:normalizeListView(state.listView),charView:normalizeCharView(state.charView),theme:state.theme})); }
-  catch(e){ toast("保存失败：浏览器存储不可用"); }
+  var payload=payloadOf();
+  memStamp=payload.savedAt;
+  try{ localStorage.setItem(KEY,JSON.stringify(payload)); }
+  catch(e){ /* 容量满时以 IndexedDB 为准，不再打断操作 */ }
+  idbPut(payload);
+}
+// 启动后从 IndexedDB 校正：DB 更新则采用 DB，否则把当前状态补写进 DB
+function syncFromIDB(){
+  if(!window.indexedDB) return;
+  idbGet().then(function(rec){
+    if(!rec){ idbPut(payloadOf()); return; }
+    var ts=Number(rec.savedAt||0);
+    if(ts>memStamp){
+      state=stateFromRaw(rec);
+      applyTheme(state.theme);
+      memStamp=ts;
+      try{ localStorage.setItem(KEY,JSON.stringify(rec)); }catch(e){}
+      renderRail(); route(); renderAll();
+    }else{
+      idbPut(payloadOf());
+    }
+  }).catch(function(){});
 }
 
 /* ===== 通用渲染 ===== */
@@ -4627,6 +4702,10 @@ $("#banner-clear").addEventListener("click",function(){
 $("#qa-role").value="PL";
 renderRail();
 route();
+if(typeof syncFromIDB==="function") syncFromIDB();
+if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
+  navigator.serviceWorker.register("./sw.js").catch(function(){});
+}
 window.addEventListener("load",function(){
   if(currentView==="profile") renderIdCard();
 });
