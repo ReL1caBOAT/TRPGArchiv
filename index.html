@@ -157,9 +157,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rail-foot{font-size:11px;line-height:1.6;color:var(--rail-faint);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--rail-rule-soft)}
 
 /* ===== 主区域 ===== */
-.main{padding:clamp(18px,3vw,44px) clamp(16px,3vw,44px) 72px;min-height:100vh}
+body.map-focus .main{background:var(--paper)}
+.main{padding:clamp(18px,3vw,44px) clamp(16px,3vw,44px);min-height:100vh;display:flex;flex-direction:column}
 @media (min-width:1000px){.main{padding-left:calc(238px + clamp(20px,3vw,44px))}}
-.wrap{max-width:1120px;margin:0 auto}
+.wrap{max-width:1120px;width:100%;margin:auto}
 .view{display:none}
 .view.on{display:block;animation:ink .5s ease both}
 @keyframes ink{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1188,7 +1189,7 @@ body.charopen #char-drawer{transform:none}
 /* ===== 调查中 ===== */
 .inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:16px;border-top:0}
 #view-invest.map-open .view-head{display:none}
-#view-invest.map-open .sheet{margin:calc(-1 * clamp(18px,3vw,44px)) calc(-1 * clamp(16px,3vw,44px)) 0;padding:10px 16px 16px;border:0;box-shadow:none}
+#view-invest.map-open .sheet{margin:0 calc(-1 * clamp(16px,3vw,44px)) 0;padding:10px 16px 16px;border:0;box-shadow:none}
 #view-invest.map-open .inv-grid{height:calc(100vh - 96px);min-height:520px;margin-top:0;border-top:0}
 #view-invest.map-open #mm-stage{height:calc(100vh - 252px);min-height:420px}
 .inv-grid.solo{grid-template-columns:minmax(0,1fr)}
@@ -4506,6 +4507,7 @@ function route(){
   if(h==="overview") h="stats";
   var v=VIEWS.indexOf(h)>=0?h:"home";
   currentView=v;
+  document.body.classList.toggle("map-focus", v==="invest" && !!mmView.mapId);
   $$(".view").forEach(function(el){ el.classList.toggle("on", el.getAttribute("data-view")===v); });
   $$(".tabs a").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav")===v); });
   if(v==="home") renderHome();
@@ -5331,6 +5333,7 @@ function renderInvest(){
   $("#iv-right").hidden=!mmView.mapId;
   var v=document.getElementById("view-invest");
   if(v) v.classList.toggle("map-open",!!mmView.mapId);
+  document.body.classList.toggle("map-focus",!!mmView.mapId);
   renderMapCards();
   if(mmView.mapId) renderClues();
   if(mmView.mapId) renderMapEditor();
@@ -5418,6 +5421,13 @@ function mmApplyMode(m){
     ? "逻辑图按层级自动排布 · 拖空白平移 · 滚轮缩放 · 双击编辑"
     : "拖节点移动 · 拖空白平移 · 滚轮缩放 · 双击编辑";
 }
+function mmFillStage(){
+  var stage=$("#mm-stage");
+  if(!stage||!document.body.classList.contains("map-focus")) return;
+  var top=stage.getBoundingClientRect().top;
+  var h=Math.max(420,window.innerHeight-top-8);
+  stage.style.height=h+"px";
+}
 function openMap(id){
   var m=null, inv=invData();
   inv.maps.forEach(function(x){ if(x.id===id) m=x; });
@@ -5429,9 +5439,10 @@ function openMap(id){
   $("#clue-form").hidden=true; clueEditId=null;
   if(m.type==="logic"){ mmAutoLayout(m); save(); }
   renderInvest();
+  mmFillStage();
   mmFit();
-  if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(mmFit); });
-  setTimeout(mmFit,80);
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(function(){ mmFillStage(); mmFit(); }); });
+  setTimeout(function(){ mmFillStage(); mmFit(); },80);
 }
 
 function renderMapEditor(){
@@ -6208,6 +6219,9 @@ $("#qa-role").value="PL";
 renderRail();
 renderThemePanel();
 route();
+window.addEventListener("resize",function(){
+  if(mmView.mapId&&currentView==="invest"){ mmFillStage(); mmFit(); }
+});
 if(typeof syncFromIDB==="function") syncFromIDB();
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
   navigator.serviceWorker.register("./sw.js").catch(function(){});
