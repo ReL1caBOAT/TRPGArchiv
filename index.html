@@ -158,9 +158,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ===== 主区域 ===== */
 body.map-focus .main{background:var(--paper)}
-.main{padding:clamp(18px,3vw,44px) clamp(16px,3vw,44px);min-height:100vh;display:flex;flex-direction:column}
-@media (min-width:1000px){.main{padding-left:calc(238px + clamp(20px,3vw,44px))}}
-.wrap{max-width:1120px;width:100%;margin:auto}
+.main{padding:clamp(18px,3vw,44px) clamp(12px,2vw,28px);min-height:100vh;display:flex;flex-direction:column}
+@media (min-width:1000px){.main{padding-left:calc(238px + clamp(12px,2vw,28px))}}
+.wrap{max-width:1600px;width:100%;margin:auto}
 .view{display:none}
 .view.on{display:block;animation:ink .5s ease both}
 @keyframes ink{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1189,7 +1189,7 @@ body.charopen #char-drawer{transform:none}
 /* ===== 调查中 ===== */
 .inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:16px;border-top:0}
 #view-invest.map-open .view-head{display:none}
-#view-invest.map-open .sheet{margin:0 calc(-1 * clamp(16px,3vw,44px)) 0;padding:10px 16px 16px;border:0;box-shadow:none}
+#view-invest.map-open .sheet{margin:0 calc(-1 * clamp(12px,2vw,28px)) 0;padding:10px 16px 16px;border:0;box-shadow:none}
 #view-invest.map-open .inv-grid{height:calc(100vh - 96px);min-height:520px;margin-top:0;border-top:0}
 #view-invest.map-open #mm-stage{height:calc(100vh - 252px);min-height:420px}
 .inv-grid.solo{grid-template-columns:minmax(0,1fr)}
