@@ -1265,6 +1265,9 @@ body.charopen #char-drawer{transform:none}
 .mm-node.collapsed{border-style:dashed}
 .mm-toggle{position:absolute;right:4px;top:3px;width:22px;height:22px;border:0;background:none;color:var(--dim);font-family:var(--mono);font-size:12px;cursor:pointer;line-height:1}
 .mm-toggle:hover{color:var(--red)}
+.mm-node-del{position:absolute;left:4px;bottom:-9px;width:18px;height:18px;border:1px solid rgba(164,68,47,.35);background:var(--paper-lift);color:var(--dim);font-family:var(--mono);font-size:12px;line-height:1;cursor:pointer;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;opacity:.5;transition:opacity .15s ease,color .15s ease;z-index:3}
+.mm-node:hover .mm-node-del,.mm-node.sel .mm-node-del{opacity:1}
+.mm-node-del:hover{color:#a4442f;border-color:rgba(164,68,47,.8);background:#fff8f2}
 .mm-note{display:block;font-size:11px;line-height:1.55;color:var(--dim);margin-top:4px;padding-top:4px;border-top:1px dotted var(--rule-soft)}
 .mm-node .mmtag{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--faint);margin-top:3px}
 .mm-node .mmkey{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#a5873f;margin-top:3px}
@@ -5468,6 +5471,7 @@ function renderMapEditor(){
     var cls="mm-node"+(n.parent?"":" root")+(n.key?" key":"")+(n.collapsed?" collapsed":"")+(mmView.sel===n.id?" sel":"")+((q&&!hitq)?" dim":"")+((q&&hitq)?" hit":"");
     var pos=mmNodePos(m,n);
     return '<div class="'+cls+'" data-mm-node="'+esc(n.id)+'" style="left:'+pos.x+'px;top:'+pos.y+'px">'+
+      '<button class="mm-node-del" type="button" data-mm-node-del="'+esc(n.id)+'" title="删除节点（含其子节点）">×</button>'+
       (kids?'<button class="mm-toggle" type="button" data-mm-act="toggle" title="折叠/展开">'+(n.collapsed?"+":"−")+'</button>':"")+
       '<span class="mm-text">'+mmHi(n.text,q)+'</span>'+
       (n.note?'<span class="mm-note">'+mmHi(n.note,q)+'</span>':"")+
@@ -5645,8 +5649,9 @@ function saveNodeEdit(){
   toast(n.key?"已标为关键，并写进这张图的线索板":"节点已保存");
 }
 function mmDeleteNode(id){
-  var m=mmMap(); if(!m) return;
-  var kill={}; kill[id]=true, changed=true;
+  var m=mmMap(); if(!m) return false;
+  var kill={}, changed=true;
+  kill[id]=true;
   while(changed){
     changed=false;
     m.nodes.forEach(function(n){ if(n.parent&&kill[n.parent]&&!kill[n.id]){ kill[n.id]=true; changed=true; } });
@@ -5660,6 +5665,7 @@ function mmDeleteNode(id){
   save();
   renderMapEditor();
   renderClues();
+  return true;
 }
 
 /* ---- 线索（每张导图一块线索板） ---- */
@@ -5815,9 +5821,20 @@ $("#iv-editor").addEventListener("click",function(e){
     renderInvest();
   }
   else if(act==="edit"){ if(mmView.sel) openNodeEdit(mmView.sel); else toast("先点一个节点"); }
-  else if(act==="del"){ if(mmView.sel) mmDeleteNode(mmView.sel); else toast("先点一个节点"); }
-  else if(act==="child"||act==="sibling"){
+  else if(act==="del"){
     if(!mmView.sel){ toast("先点一个节点"); return; }
+    if(mmView.editId===mmView.sel) closeNodeEdit();
+    if(mmDeleteNode(mmView.sel)) toast("节点已删除");
+  }
+  else if(act==="child"||act==="sibling"){
+    if(!mmView.sel){
+      if(act==="child"&&!m.nodes.length){
+        var root=mmAddNode(null,"新节点");
+        if(root) openNodeEdit(root.id,true);
+        return;
+      }
+      toast("先点一个节点"); return;
+    }
     var sel=mmNodeById(m,mmView.sel); if(!sel) return;
     var n=mmAddNode(act==="child"?sel.id:sel.parent,"新节点");
     if(n) openNodeEdit(n.id,true);
@@ -5826,6 +5843,7 @@ $("#iv-editor").addEventListener("click",function(e){
 
 /* 节点拖动 / 双击编辑 / 折叠 */
 $("#mm-stage").addEventListener("mousedown",function(e){
+  if(e.target.closest("[data-mm-node-del]")){ e.stopPropagation(); return; }
   var toggle=e.target.closest("[data-mm-act='toggle']");
   if(toggle){
     e.stopPropagation();
@@ -5883,6 +5901,13 @@ $("#mm-stage").addEventListener("dblclick",function(e){
   if(nodeEl) openNodeEdit(nodeEl.getAttribute("data-mm-node"));
 });
 $("#mm-stage").addEventListener("click",function(e){
+  var ndel=e.target.closest("[data-mm-node-del]");
+  if(ndel){
+    e.preventDefault(); e.stopPropagation();
+    var did=ndel.getAttribute("data-mm-node-del");
+    if(mmDeleteNode(did)) toast("节点已删除");
+    return;
+  }
   var chain=e.target.closest("[data-mm-chain]");
   if(!chain) return;
   e.stopPropagation();
@@ -5918,6 +5943,12 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   var box=$("#mm-edit");
   if(e.key==="Escape"&&box&&!box.hidden) closeNodeEdit(true);
+  if(e.key==="Delete"&&mmView.mapId&&mmView.sel&&!(box&&!box.hidden)){
+    var t=e.target&&e.target.tagName;
+    if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||(e.target&&e.target.isContentEditable)) return;
+    e.preventDefault();
+    if(mmDeleteNode(mmView.sel)) toast("节点已删除");
+  }
 });
 
 /* 线索拖进导图：未连接的线索可以直接拖到对应位置 */
