@@ -1121,10 +1121,13 @@ body.charopen #char-drawer{transform:none}
 }
 
 /* ===== 调查中 ===== */
-.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 26.5%;margin-top:18px;border-top:2px solid var(--ink)}
+.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:18px;border-top:2px solid var(--ink)}
+#view-invest.map-open .sheet-kicker,
+#view-invest.map-open #iv-title{display:none}
+#view-invest.map-open .sheet{padding-top:20px}
 .inv-grid.solo{grid-template-columns:minmax(0,1fr)}
 .inv-left{padding:16px 22px 22px 0;min-width:0}
-.inv-right{padding:16px 0 22px 20px;border-left:1px solid var(--rule);min-width:0}
+.inv-right{padding:16px 0 22px 14px;border-left:1px solid var(--rule);min-width:0}
 .inv-grid.solo .inv-left{padding-right:0}
 .inv-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .inv-subhead h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.06em}
@@ -1176,7 +1179,10 @@ body.charopen #char-drawer{transform:none}
 .mm-canvas.anim{transition:transform .34s ease}
 .mm-links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 .mm-node{position:absolute;width:190px;padding:9px 30px 9px 11px;border:1px solid var(--rule);background:var(--paper-lift);box-shadow:0 8px 18px -14px rgba(0,0,0,.55);font-size:13.5px;line-height:1.45;cursor:grab;user-select:none;overflow-wrap:anywhere}
-.inv-editor.logic .mm-node{cursor:default}
+.inv-editor.logic .mm-node{cursor:default;border-radius:0;border-color:rgba(36,31,22,.45);background:#fdfaf1;box-shadow:none}
+.inv-editor.logic .mm-node::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(36,31,22,.38)}
+.inv-editor.logic .mm-node.root::after{background:var(--ink)}
+.inv-editor.logic .mm-node .mm-text{font-weight:700;letter-spacing:.03em}
 .inv-editor.logic .mm-node:active{cursor:default}
 .mm-chain{position:absolute;right:4px;bottom:-9px;width:18px;height:18px;border:1px solid rgba(91,122,140,.35);background:var(--paper-lift);color:#5b7a8c;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .mm-chain:hover{background:rgba(91,122,140,.14)}
@@ -1242,6 +1248,15 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .clue-del{position:absolute;right:8px;bottom:6px;border:0;background:none;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);cursor:pointer;opacity:.45;transition:opacity .15s}
 .cluecard:hover .clue-del{opacity:1}
 .clue-del:hover{color:var(--danger)}
+.inv-right .inv-subhead{display:block}
+.inv-right .inv-subhead h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv-right .inv-tools{margin-top:7px;justify-content:space-between;gap:6px}
+.inv-right .clue-hint{font-size:8px;line-height:1.55;margin:-2px 0 10px}
+.inv-right .cluecard{padding:10px 30px 28px 10px}
+.inv-right .cluecard .clue-text{font-size:12.5px;line-height:1.65}
+.inv-right .cluecard .clue-src{white-space:normal;line-height:1.75}
+.inv-right .clue-star{right:5px;top:4px;font-size:14px}
+.inv-right .clue-del{right:6px;bottom:4px}
 @media (max-width:980px){
   .inv-grid{grid-template-columns:minmax(0,1fr)}
   .inv-left{padding-right:0}
@@ -4990,6 +5005,8 @@ function normalizeInvest(o){
         parent:n.parent==null?"":String(n.parent),
         x:Math.round(Number(n.x)||0),
         y:Math.round(Number(n.y)||0),
+        lx:n.lx==null?null:Math.round(Number(n.lx)||0),
+        ly:n.ly==null?null:Math.round(Number(n.ly)||0),
         collapsed:!!n.collapsed
       };
     }).filter(Boolean).slice(0,200):[];
@@ -5086,6 +5103,8 @@ function renderInvest(){
   $("#iv-map-count").textContent=inv.maps.length?inv.maps.length+" 张":"";
   $("#iv-grid").classList.toggle("solo",!mmView.mapId);
   $("#iv-right").hidden=!mmView.mapId;
+  var v=document.getElementById("view-invest");
+  if(v) v.classList.toggle("map-open",!!mmView.mapId);
   renderMapCards();
   if(mmView.mapId) renderClues();
   if(mmView.mapId) renderMapEditor();
@@ -5119,6 +5138,10 @@ function renderMapCards(){
   }).join("");
 }
 
+function mmNodePos(m,n){
+  if(m&&m.type==="logic"&&n.lx!=null&&n.ly!=null) return {x:n.lx,y:n.ly};
+  return {x:n.x,y:n.y};
+}
 function mmApproxH(n){
   var tl=Math.max(1,Math.ceil(String(n.text||"").length/13));
   var nl=n.note?Math.max(1,Math.ceil(String(n.note).length/17)):0;
@@ -5126,35 +5149,48 @@ function mmApproxH(n){
 }
 function mmAutoLayout(m){
   if(!m||!m.nodes.length) return;
-  var NW=190, GX=54, GY=30, memo={};
+  var NW=190, GX=28, GY=42, memoW={}, memoH={};
   function kidsOf(id){ return m.nodes.filter(function(n){ return n.parent===id; }); }
-  function sub(n){
-    if(memo[n.id]!=null) return memo[n.id];
+  function subW(n){
+    if(memoW[n.id]!=null) return memoW[n.id];
     var ks=kidsOf(n.id);
-    if(!ks.length){ memo[n.id]=mmApproxH(n); return memo[n.id]; }
+    if(!ks.length){ memoW[n.id]=NW; return NW; }
     var total=0;
-    ks.forEach(function(k){ total+=sub(k); });
-    total+=(ks.length-1)*GY;
-    memo[n.id]=Math.max(mmApproxH(n),total);
-    return memo[n.id];
+    ks.forEach(function(k){ total+=subW(k); });
+    total+=(ks.length-1)*GX;
+    memoW[n.id]=Math.max(NW,total);
+    return memoW[n.id];
   }
-  function place(n,x,top){
-    var sh=sub(n), hh=mmApproxH(n);
-    n.x=Math.round(x);
-    n.y=Math.round(top+(sh-hh)/2);
-    var ks=kidsOf(n.id), cy=top;
+  function subH(n){
+    if(memoH[n.id]!=null) return memoH[n.id];
+    var ks=kidsOf(n.id), hh=mmApproxH(n);
+    if(!ks.length){ memoH[n.id]=hh; return hh; }
+    var maxk=0;
+    ks.forEach(function(k){ maxk=Math.max(maxk,subH(k)); });
+    memoH[n.id]=hh+GY+maxk;
+    return memoH[n.id];
+  }
+  function place(n,left,top){
+    var sw=subW(n), ks=kidsOf(n.id);
+    n.lx=Math.round(left+(sw-NW)/2);
+    n.ly=Math.round(top);
+    if(!ks.length) return;
+    var total=0;
+    ks.forEach(function(k){ total+=subW(k); });
+    total+=(ks.length-1)*GX;
+    var cx=left+(sw-total)/2, cy=top+mmApproxH(n)+GY;
     ks.forEach(function(k){
-      place(k,x+NW+GX,cy);
-      cy+=sub(k)+GY;
+      place(k,cx,cy);
+      cx+=subW(k)+GX;
     });
   }
   var valid={};
   m.nodes.forEach(function(n){ valid[n.id]=true; });
   var roots=m.nodes.filter(function(n){ return !n.parent||!valid[n.parent]; });
-  var y=20;
+  var x=20, top=20;
   roots.forEach(function(r){
-    place(r,20,y);
-    y+=sub(r)+40;
+    place(r,x,top);
+    x+=subW(r)+GX*2;
   });
 }
 function mmApplyMode(m){
@@ -5196,7 +5232,8 @@ function renderMapEditor(){
     var hitq=mmCountHits(n.text+" "+n.note,q);
     hits+=hitq;
     var cls="mm-node"+(n.parent?"":" root")+(n.key?" key":"")+(n.collapsed?" collapsed":"")+(mmView.sel===n.id?" sel":"")+((q&&!hitq)?" dim":"")+((q&&hitq)?" hit":"");
-    return '<div class="'+cls+'" data-mm-node="'+esc(n.id)+'" style="left:'+n.x+'px;top:'+n.y+'px">'+
+    var pos=mmNodePos(m,n);
+    return '<div class="'+cls+'" data-mm-node="'+esc(n.id)+'" style="left:'+pos.x+'px;top:'+pos.y+'px">'+
       (kids?'<button class="mm-toggle" type="button" data-mm-act="toggle" title="折叠/展开">'+(n.collapsed?"+":"−")+'</button>':"")+
       '<span class="mm-text">'+mmHi(n.text,q)+'</span>'+
       (n.note?'<span class="mm-note">'+mmHi(n.note,q)+'</span>':"")+
@@ -5231,8 +5268,13 @@ function mmDrawLinks(){
     if(!pe||!ce) return;
     var x1=pe.offsetLeft+pe.offsetWidth/2, y1=pe.offsetTop+pe.offsetHeight;
     var x2=ce.offsetLeft+ce.offsetWidth/2, y2=ce.offsetTop;
-    var my=(y1+y2)/2;
-    parts.push('<path d="M'+x1+' '+y1+' C'+x1+' '+my+' '+x2+' '+my+' '+x2+' '+y2+'" fill="none" stroke="rgba(36,31,22,.28)" stroke-width="1.2"/>');
+    if(m.type==="logic"){
+      var my=y1+(y2-y1)/2;
+      parts.push('<path d="M'+x1+' '+y1+' L'+x1+' '+my+' L'+x2+' '+my+' L'+x2+' '+y2+'" fill="none" stroke="rgba(36,31,22,.34)" stroke-width="1.2"/>');
+      return;
+    }
+    var my2=(y1+y2)/2;
+    parts.push('<path d="M'+x1+' '+y1+' C'+x1+' '+my2+' '+x2+' '+my2+' '+x2+' '+y2+'" fill="none" stroke="rgba(36,31,22,.28)" stroke-width="1.2"/>');
   });
   svg.innerHTML=parts.join("");
 }
@@ -5242,8 +5284,9 @@ function mmFit(){
   var stage=$("#mm-stage");
   var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   m.nodes.forEach(function(n){
-    minX=Math.min(minX,n.x); minY=Math.min(minY,n.y);
-    maxX=Math.max(maxX,n.x+190); maxY=Math.max(maxY,n.y+80);
+    var p=mmNodePos(m,n);
+    minX=Math.min(minX,p.x); minY=Math.min(minY,p.y);
+    maxX=Math.max(maxX,p.x+190); maxY=Math.max(maxY,p.y+80);
   });
   var w=stage.clientWidth||600, h=stage.clientHeight||500;
   var s=Math.min((w-70)/(maxX-minX||1),(h-70)/(maxY-minY||1),1.25);
@@ -5260,13 +5303,14 @@ function mmAddNode(parentId,text){
   var parent=parentId?mmNodeById(m,parentId):null;
   var x,y;
   if(parent){
-    var sibs=mmChildren(m,parentId);
-    x=parent.x+236;
-    y=parent.y+sibs.length*72;
+    var sibs=mmChildren(m,parentId), pp=mmNodePos(m,parent);
+    x=pp.x+236;
+    y=pp.y+sibs.length*72;
   }else{
     var roots=m.nodes.filter(function(n){ return !n.parent; });
     x=40;
-    y=roots.length?(roots[roots.length-1].y+96):40;
+    var last=roots.length?mmNodePos(m,roots[roots.length-1]):null;
+    y=last?(last.y+96):40;
   }
   var n={id:uid(),text:String(text||"新节点").slice(0,80),note:"",key:false,parent:parent?parent.id:"",x:Math.round(x),y:Math.round(y),collapsed:false};
   m.nodes.push(n);
@@ -5363,6 +5407,7 @@ function mmDeleteNode(id){
   m.clues.forEach(function(c){ if(c.nodeId&&kill[c.nodeId]) c.nodeId=""; });
   if(mmView.sel===id) mmView.sel=null;
   if(mmView.editId===id) closeNodeEdit();
+  if(m.type==="logic") mmAutoLayout(m);
   save();
   renderMapEditor();
   renderClues();
@@ -5722,9 +5767,10 @@ function mmCenterNode(n){
   if(!stage||!n) return;
   var w=stage.clientWidth||600, h=stage.clientHeight||500;
   if(mmView.scale<0.75) mmView.scale=0.75;
+  var p=mmNodePos(mmMap(),n);
   canvas.classList.add("anim");
-  mmView.tx=Math.round(w/2-(n.x+95)*mmView.scale);
-  mmView.ty=Math.round(h/2-(n.y+50)*mmView.scale);
+  mmView.tx=Math.round(w/2-(p.x+95)*mmView.scale);
+  mmView.ty=Math.round(h/2-(p.y+50)*mmView.scale);
   mmApply();
   setTimeout(function(){ canvas.classList.remove("anim"); },430);
 }
