@@ -1290,9 +1290,12 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .linkrow{margin-top:11px}
 .linkrow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
 .linkrow-head label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin:0}
-#mm-link-count{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.06em}
+#mm-link-count,#clue-link-count{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.06em}
 .linkpick{max-height:148px;overflow:auto;border:1px solid var(--rule);background:var(--paper-lift);padding:4px 6px}
+.node-linkpick{max-height:230px}
+.link-intro{margin:-3px 0 9px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;line-height:1.7;color:var(--faint)}
 .linkpick:empty::after{content:"这张图还没有线索";display:block;padding:7px 2px;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+.link-empty{display:block;padding:8px 2px;font-family:var(--mono);font-size:9.5px;line-height:1.7;color:var(--faint)}
 .linkpick label{display:flex;align-items:flex-start;gap:7px;padding:5px 2px;border-bottom:1px solid color-mix(in srgb,var(--rule) 55%,transparent);font-family:var(--serif);font-size:11.5px;line-height:1.45;color:var(--ink);cursor:pointer}
 .linkpick label:last-child{border-bottom:0}
 .linkpick input{accent-color:var(--accent);margin:2px 0 0;flex:0 0 auto}
@@ -1325,6 +1328,10 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .clue-del{position:absolute;right:8px;bottom:6px;border:0;background:none;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);cursor:pointer;opacity:.45;transition:opacity .15s}
 .cluecard:hover .clue-del{opacity:1}
 .clue-del:hover{color:var(--danger)}
+.clue-rel{position:absolute;left:10px;bottom:5px;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;padding:1px 4px;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--faint);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.clue-rel svg{width:11px;height:11px;flex:none}
+.clue-rel:hover,.cluecard.linked .clue-rel{color:#5b7a8c;border-color:rgba(91,122,140,.3);background:rgba(91,122,140,.06)}
+.clue-rel .n{color:inherit;opacity:.8;font-style:normal}
 .inv-right .inv-subhead{display:block}
 .inv-right .inv-subhead h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inv-right .inv-tools{margin-top:7px;justify-content:space-between;gap:6px}
@@ -1334,6 +1341,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .inv-right .cluecard .clue-src{white-space:normal;line-height:1.75}
 .inv-right .clue-star{right:5px;top:4px;font-size:14px}
 .inv-right .clue-del{right:6px;bottom:4px}
+.inv-right .clue-rel{left:8px;bottom:3px;font-size:8px}
 @media (max-width:980px){
   .inv-grid{grid-template-columns:minmax(0,1fr)}
   .inv-left{padding-right:0}
@@ -1726,6 +1734,24 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
                   </div>
                 </div>
               </div>
+              <div class="mm-modal" id="clue-link" hidden>
+                <div class="mm-mask" data-clue-link-close></div>
+                <div class="mm-modal-card" role="dialog" aria-modal="true" aria-label="线索关联节点">
+                  <div class="mm-modal-head">
+                    <span>LINK / 线索关联节点</span>
+                    <button class="mm-modal-x" type="button" data-clue-link-close title="关闭">×</button>
+                  </div>
+                  <p class="link-intro">一条线索可以同时关联多个节点，勾选后保存。</p>
+                  <div class="linkrow">
+                    <div class="linkrow-head"><label>关联节点 <span class="label-note">可多选</span></label><span id="clue-link-count"></span></div>
+                    <div class="linkpick node-linkpick" id="clue-link-nodes" aria-label="关联节点，可多选"></div>
+                  </div>
+                  <div class="foot">
+                    <button class="btn ghost" type="button" data-clue-link-close>取消</button>
+                    <button class="btn" type="button" id="clue-link-save">保存关联</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -1737,7 +1763,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
                 <button class="btn small" type="button" id="iv-new-clue">＋ 新建线索</button>
               </div>
             </div>
-            <p class="clue-hint">拖一张线索到左边导图上，就能直接变成节点。</p>
+            <p class="clue-hint">拖线索到节点上可建立关联；拖到空白会生成新节点。一条线索可以关联多个节点。</p>
             <form class="clue-form" id="clue-form" hidden>
               <label for="clue-text">内容</label>
               <textarea id="clue-text" maxlength="500" placeholder="把原话或关键信息记下来"></textarea>
@@ -5208,8 +5234,34 @@ $("#banner-clear").addEventListener("click",function(){
 
 /* ===== 调查中：导图 + 每图线索板 ===== */
 var INVEST_MAX={clues:100,maps:40,nodes:200};
+function clueNodeIds(c){
+  if(!c) return [];
+  var raw=Array.isArray(c.nodeIds)?c.nodeIds:(c.nodeId?[c.nodeId]:[]);
+  var out=[];
+  raw.forEach(function(id){ id=String(id||""); if(id&&out.indexOf(id)<0) out.push(id); });
+  return out;
+}
+function clueHasNode(c,nodeId){ return clueNodeIds(c).indexOf(String(nodeId||""))>=0; }
+function setClueNodes(c,ids,map){
+  var valid={};
+  if(map&&Array.isArray(map.nodes)) map.nodes.forEach(function(n){ valid[n.id]=true; });
+  var out=[];
+  (ids||[]).forEach(function(id){
+    id=String(id||"");
+    if(!id||out.indexOf(id)>=0) return;
+    if(map&&!valid[id]) return;
+    out.push(id);
+  });
+  c.nodeIds=out.slice(0,40);
+  c.nodeId=out[0]||"";
+  return out;
+}
+function cluesForNode(m,nodeId){
+  return ((m&&m.clues)||[]).filter(function(c){ return clueHasNode(c,nodeId); });
+}
 function normClue(c){
   if(!c||(!c.text&&!c.title)) return null;
+  var ids=clueNodeIds(c).slice(0,40);
   return {
     id:String(c.id||uid()),
     module:String(c.module!=null?c.module:(c.title||"")).slice(0,40),
@@ -5218,7 +5270,8 @@ function normClue(c){
     fav:!!c.fav,
     at:Number(c.at)||Date.now(),
     auto:!!c.auto,
-    nodeId:String(c.nodeId||"")
+    nodeId:ids[0]||"",
+    nodeIds:ids
   };
 }
 function normalizeInvest(o){
@@ -5241,6 +5294,8 @@ function normalizeInvest(o){
       };
     }).filter(Boolean).slice(0,200):[];
     var clues=Array.isArray(m.clues)?m.clues.map(normClue).filter(Boolean).slice(0,100):[];
+    var known={}; nodes.forEach(function(n){ known[n.id]=true; });
+    clues.forEach(function(c){ setClueNodes(c,clueNodeIds(c).filter(function(id){ return known[id]; })); });
     return {
       id:String(m.id||uid()),
       title:String(m.title||"未命名导图").slice(0,40),
@@ -5446,6 +5501,7 @@ function openMap(id){
   mmView.q=""; mmView.focusClue=null; mmView.focusClues=[];
   $("#mm-search").value=""; $("#mm-hit").textContent="";
   $("#clue-form").hidden=true; clueEditId=null;
+  var linkBox=$("#clue-link"); if(linkBox) linkBox.hidden=true; clueLinkId=null;
   if(m.type==="logic"){ mmAutoLayout(m); save(); }
   renderInvest();
   mmFillStage();
@@ -5462,9 +5518,9 @@ function renderMapEditor(){
   var canvas=$("#mm-canvas"), q=mmView.q, hidden=mmHidden(m), hits=0;
   var html=m.nodes.filter(function(n){ return !hidden[n.id]; }).map(function(n){
     var kids=mmChildren(m,n.id).length;
-    var hasClue=(m.clues||[]).some(function(c){ return c.nodeId===n.id; });
+    var hasClue=(m.clues||[]).some(function(c){ return clueHasNode(c,n.id); });
     var linkClue=null;
-    (m.clues||[]).forEach(function(c){ if(!linkClue&&c.nodeId===n.id) linkClue=c; });
+    (m.clues||[]).forEach(function(c){ if(!linkClue&&clueHasNode(c,n.id)) linkClue=c; });
     var hitq=mmCountHits(n.text+" "+n.note,q);
     hits+=hitq;
     var cls="mm-node"+(n.parent?"":" root")+(n.key?" key":"")+(n.collapsed?" collapsed":"")+(mmView.sel===n.id?" sel":"")+((q&&!hitq)?" dim":"")+((q&&hitq)?" hit":"");
@@ -5570,17 +5626,20 @@ function mmAddNode(parentId,text){
 
 function mmSyncKeyClue(map,n){
   var found=null;
-  (map.clues||[]).forEach(function(c){ if(c.auto&&c.nodeId===n.id) found=c; });
+  (map.clues||[]).forEach(function(c){ if(c.auto&&c.id&&clueHasNode(c,n.id)) found=c; });
   if(!n.key){
     if(found) map.clues=map.clues.filter(function(c){ return c!==found; });
     return;
   }
   var text=(n.text+(n.note?"\n"+n.note:"")).slice(0,500);
   if(found){
-    found.text=text; found.nodeId=n.id;
+    found.text=text;
+    var ids=clueNodeIds(found);
+    if(ids.indexOf(n.id)<0){ ids.push(n.id); setClueNodes(found,ids,map); }
   }else{
     if(map.clues.length>=INVEST_MAX.clues){ toast("这张图的线索到上限了"); return; }
-    map.clues.push({id:uid(),text:text,people:"",fav:false,at:Date.now(),auto:true,nodeId:n.id});
+    var clue={id:uid(),text:text,people:"",fav:false,at:Date.now(),auto:true,nodeId:n.id,nodeIds:[n.id]};
+    map.clues.push(clue);
   }
 }
 
@@ -5596,7 +5655,7 @@ function fillLinkSelect(m,n){
   box.innerHTML=(m.clues||[]).map(function(c){
     var t=String(c.text||"").split("\n")[0].slice(0,60);
     var meta=c.auto?"导图生成":(c.people?"关键人物："+c.people.slice(0,12):"");
-    return '<label><input type="checkbox" value="'+esc(c.id)+'"'+(c.nodeId===n.id?" checked":"")+'>'+
+    return '<label><input type="checkbox" value="'+esc(c.id)+'"'+(clueHasNode(c,n.id)?" checked":"")+'>'+
       '<span>'+esc(t)+(meta?'<em style="font-style:normal;color:var(--faint);font-size:9px;font-family:var(--mono)"> · '+esc(meta)+'</em>':"")+'</span></label>';
   }).join("");
   updateLinkCount();
@@ -5632,9 +5691,19 @@ function saveNodeEdit(){
   var boxes=$("#mm-edit-link")?$("#mm-edit-link").querySelectorAll('input[type="checkbox"]'):[];
   var keep={};
   Array.prototype.forEach.call(boxes,function(b){ if(b.checked) keep[b.value]=true; });
-  if(n.key) m.clues.forEach(function(c){ if(c.auto&&c.nodeId===n.id) keep[c.id]=true; });
-  m.clues.forEach(function(c){ if(c.nodeId===n.id&&!keep[c.id]) c.nodeId=""; });
-  Array.prototype.forEach.call(boxes,function(b){ if(b.checked) m.clues.forEach(function(c){ if(c.id===b.value) c.nodeId=n.id; }); });
+  if(n.key) m.clues.forEach(function(c){ if(c.auto&&clueHasNode(c,n.id)) keep[c.id]=true; });
+  m.clues.forEach(function(c){
+    var ids=clueNodeIds(c);
+    if(ids.indexOf(n.id)>=0&&!keep[c.id]) setClueNodes(c,ids.filter(function(id){ return id!==n.id; }),m);
+  });
+  Array.prototype.forEach.call(boxes,function(b){
+    if(!b.checked) return;
+    m.clues.forEach(function(c){
+      if(c.id!==b.value) return;
+      var ids=clueNodeIds(c);
+      if(ids.indexOf(n.id)<0){ ids.push(n.id); setClueNodes(c,ids,m); }
+    });
+  });
   if(m.type==="logic") mmAutoLayout(m);
   mmView.focusClues=Object.keys(keep);
   mmView.focusClue=null;
@@ -5655,8 +5724,8 @@ function mmDeleteNode(id){
     m.nodes.forEach(function(n){ if(n.parent&&kill[n.parent]&&!kill[n.id]){ kill[n.id]=true; changed=true; } });
   }
   m.nodes=m.nodes.filter(function(n){ return !kill[n.id]; });
-  m.clues=m.clues.filter(function(c){ return !(c.auto&&kill[c.nodeId]); });
-  m.clues.forEach(function(c){ if(c.nodeId&&kill[c.nodeId]) c.nodeId=""; });
+  m.clues=m.clues.filter(function(c){ return !(c.auto&&clueNodeIds(c).some(function(id){ return kill[id]; })); });
+  m.clues.forEach(function(c){ setClueNodes(c,clueNodeIds(c).filter(function(id){ return !kill[id]; }),m); });
   if(mmView.sel===id) mmView.sel=null;
   if(mmView.editId===id) closeNodeEdit();
   if(m.type==="logic") mmAutoLayout(m);
@@ -5684,11 +5753,12 @@ function renderClues(){
     return;
   }
   box.innerHTML=list.map(function(c){
-    var linked=!!c.nodeId, focused=((mmView.focusClues||[]).indexOf(c.id)>=0), searched=hit(c);
-    return '<article class="cluecard'+(c.fav?" fav":"")+(linked?" linked":"")+(focused?" focus":"")+(searched?" search":"")+'" data-clue="'+esc(c.id)+'" draggable="'+(linked?"false":"true")+'">'+
+    var ids=clueNodeIds(c), linked=ids.length>0, focused=((mmView.focusClues||[]).indexOf(c.id)>=0), searched=hit(c);
+    return '<article class="cluecard'+(c.fav?" fav":"")+(linked?" linked":"")+(focused?" focus":"")+(searched?" search":"")+'" data-clue="'+esc(c.id)+'" draggable="true">'+
       '<p class="clue-text">'+(searched?mmHi(c.text||"",q).replace(/\n/g,"<br>"):esc(c.text||"").replace(/\n/g,"<br>"))+'</p>'+
-      '<span class="clue-src">'+(searched?'<span class="clue-hit">搜到</span>':"")+(focused?'<span class="clue-focus">关联</span>':"")+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已上图</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
+      '<span class="clue-src">'+(searched?'<span class="clue-hit">搜到</span>':"")+(focused?'<span class="clue-focus">关联</span>':"")+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已关联 '+ids.length+' 个节点</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
       '<button class="clue-star'+(c.fav?" on":"")+'" type="button" data-clue-fav="'+esc(c.id)+'" title="收藏并置顶">'+(c.fav?"★":"☆")+'</button>'+
+      '<button class="clue-rel" type="button" data-clue-relate="'+esc(c.id)+'" title="关联节点，可多选"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.3 9.7l3.4-3.4"/><path d="M8.9 4.6l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.6 1.6"/><path d="M7.1 11.4l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.6-1.6"/></svg><span>关联节点'+(ids.length?' <i class="n">'+ids.length+'</i>':"")+'</span></button>'+
       '<button class="clue-del" type="button" data-clue-del="'+esc(c.id)+'">删除</button>'+
     '</article>';
   }).join("");
@@ -5705,6 +5775,73 @@ function openClueForm(id){
   $("#clue-people").value=c?c.people:"";
   f.hidden=false;
   $("#clue-text").focus();
+}
+
+/* 线索关联节点：一条线索可以同时挂到多个节点 */
+var clueLinkId=null;
+function updateClueLinkCount(){
+  var box=$("#clue-link-nodes"), out=$("#clue-link-count");
+  if(!out) return;
+  var n=box?box.querySelectorAll('input[type="checkbox"]:checked').length:0;
+  out.textContent=n?n+" 个已选":"";
+}
+function clueNodeOrder(m){
+  var out=[], seen={};
+  function walk(pid,depth){
+    m.nodes.forEach(function(n){
+      if(String(n.parent||"")!==String(pid)||seen[n.id]) return;
+      seen[n.id]=true; out.push({n:n,depth:depth}); walk(n.id,depth+1);
+    });
+  }
+  walk("",0);
+  m.nodes.forEach(function(n){ if(!seen[n.id]) out.push({n:n,depth:0}); });
+  return out;
+}
+function fillClueNodeSelect(m,c){
+  var box=$("#clue-link-nodes");
+  if(!box) return;
+  var ids=clueNodeIds(c);
+  box.innerHTML=clueNodeOrder(m).map(function(row){
+    var n=row.n, t=String(n.text||"").slice(0,60);
+    return '<label style="padding-left:'+(2+row.depth*12)+'px"><input type="checkbox" value="'+esc(n.id)+'"'+(ids.indexOf(n.id)>=0?" checked":"")+'>'+
+      '<span>'+esc(t)+(n.key?'<em style="font-style:normal;color:#a5873f;font-size:9px;font-family:var(--mono)"> · 关键</em>':"")+'</span></label>';
+  }).join("");
+  if(!m.nodes.length) box.innerHTML='<div class="link-empty">这张图还没有节点，先在导图上添加节点。</div>';
+  updateClueLinkCount();
+}
+function openClueLink(id){
+  var m=mmMap(), c=null;
+  if(!m) return;
+  (m.clues||[]).forEach(function(x){ if(x.id===id) c=x; });
+  if(!c) return;
+  if(!m.nodes.length){ toast("这张图还没有节点，先加一个节点"); return; }
+  clueLinkId=id;
+  fillClueNodeSelect(m,c);
+  $("#clue-link").hidden=false;
+}
+function closeClueLink(){
+  clueLinkId=null;
+  var box=$("#clue-link"); if(box) box.hidden=true;
+}
+function saveClueLinks(){
+  var m=mmMap(), c=null;
+  if(!m||!clueLinkId) return;
+  (m.clues||[]).forEach(function(x){ if(x.id===clueLinkId) c=x; });
+  if(!c){ closeClueLink(); return; }
+  var box=$("#clue-link-nodes"), ids=[];
+  if(box) Array.prototype.forEach.call(box.querySelectorAll('input[type="checkbox"]:checked'),function(b){ ids.push(b.value); });
+  setClueNodes(c,ids,m);
+  if(mmView.sel){
+    var linked=cluesForNode(m,mmView.sel);
+    mmView.focusClues=linked.map(function(x){ return x.id; });
+    mmView.focusClue=null;
+  }
+  save();
+  closeClueLink();
+  renderMapEditor();
+  renderClues();
+  renderMapCards();
+  toast(ids.length?"线索已关联到 "+ids.length+" 个节点":"已取消这条线索的全部节点关联");
 }
 
 /* ---- 调查中：事件（每图线索板 + 导图导出） ---- */
@@ -5746,6 +5883,12 @@ $("#iv-maps").addEventListener("click",function(e){
 
 $("#iv-clues").addEventListener("click",function(e){
   var m=mmMap(); if(!m) return;
+  var rel=e.target.closest("[data-clue-relate]");
+  if(rel){
+    e.stopPropagation();
+    openClueLink(rel.getAttribute("data-clue-relate"));
+    return;
+  }
   var star=e.target.closest("[data-clue-fav]");
   if(star){
     e.stopPropagation();
@@ -5779,7 +5922,7 @@ $("#clue-form").addEventListener("submit",function(e){
     });
   }else{
     if((m.clues||[]).length>=INVEST_MAX.clues){ toast("这张图的线索到上限了"); return; }
-    m.clues.push({id:uid(),text:text,people:people,fav:false,at:Date.now(),auto:false,nodeId:""});
+    m.clues.push({id:uid(),text:text,people:people,fav:false,at:Date.now(),auto:false,nodeId:"",nodeIds:[]});
   }
   clueEditId=null;
   $("#clue-form").hidden=true;
@@ -5856,7 +5999,7 @@ $("#mm-stage").addEventListener("mousedown",function(e){
     document.querySelectorAll(".mm-node.sel").forEach(function(el){ el.classList.remove("sel"); });
     nodeEl.classList.add("sel");
     var ids=[];
-    (map2.clues||[]).forEach(function(c){ if(c.nodeId===id) ids.push(c.id); });
+    (map2.clues||[]).forEach(function(c){ if(clueHasNode(c,id)) ids.push(c.id); });
     var same=ids.length===(mmView.focusClues||[]).length&&ids.every(function(x){ return (mmView.focusClues||[]).indexOf(x)>=0; });
     if(!same){ mmView.focusClues=ids; mmView.focusClue=null; renderClues(); }
     if(map2&&map2.type==="logic"){ e.preventDefault(); return; }
@@ -5902,7 +6045,7 @@ $("#mm-stage").addEventListener("click",function(e){
   if(!chain) return;
   e.stopPropagation();
   var nodeId=chain.getAttribute("data-mm-chain"), m=mmMap(), ids=[];
-  if(m) (m.clues||[]).forEach(function(c){ if(c.nodeId===nodeId) ids.push(c.id); });
+  if(m) (m.clues||[]).forEach(function(c){ if(clueHasNode(c,nodeId)) ids.push(c.id); });
   mmView.focusClues=ids; mmView.focusClue=null;
   renderClues();
 });
@@ -5921,12 +6064,17 @@ $("#mm-stage").addEventListener("wheel",function(e){
 $("#mm-edit-link").addEventListener("change",updateLinkCount);
 $("#mm-edit-save").addEventListener("click",saveNodeEdit);
 $("#mm-edit-cancel").addEventListener("click",function(){ closeNodeEdit(true); });
+$("#clue-link-nodes").addEventListener("change",updateClueLinkCount);
+$("#clue-link-save").addEventListener("click",saveClueLinks);
 document.addEventListener("click",function(e){
   if(e.target.closest("[data-mm-close-edit]")) closeNodeEdit(true);
+  if(e.target.closest("[data-clue-link-close]")) closeClueLink();
 });
 document.addEventListener("keydown",function(e){
   var box=$("#mm-edit");
   if(e.key==="Escape"&&box&&!box.hidden) closeNodeEdit(true);
+  var link=$("#clue-link");
+  if(e.key==="Escape"&&link&&!link.hidden) closeClueLink();
 });
 
 /* 线索拖进导图：未连接的线索可以直接拖到对应位置 */
@@ -5936,7 +6084,7 @@ $("#iv-clues").addEventListener("dragstart",function(e){
   if(!card) return;
   var id=card.getAttribute("data-clue"), m=mmMap();
   var c=null; if(m) m.clues.forEach(function(x){ if(x.id===id) c=x; });
-  if(!c||c.nodeId){ e.preventDefault(); return; }
+  if(!c){ e.preventDefault(); return; }
   clueDragId=id;
   try{ e.dataTransfer.setData("text/plain",id); e.dataTransfer.effectAllowed="copy"; }catch(err){}
   card.classList.add("dragging");
@@ -5964,7 +6112,7 @@ $("#mm-stage").addEventListener("drop",function(e){
   clueDragId=null;
   if(!id) return;
   var clue=null; m.clues.forEach(function(c){ if(c.id===id) clue=c; });
-  if(!clue||clue.nodeId) return;
+  if(!clue) return;
 
   var raw=String(clue.text||"").trim();
   var parts=raw.split(/\n/);
@@ -5977,13 +6125,21 @@ $("#mm-stage").addEventListener("drop",function(e){
   var newId=null;
   if(nodeEl){
     var parentId=nodeEl.getAttribute("data-mm-node");
-    clue.nodeId=parentId;
+    var ids=clueNodeIds(clue);
+    var already=ids.indexOf(parentId)>=0;
+    if(!already){ ids.push(parentId); setClueNodes(clue,ids,m); }
     if(m.type==="logic") mmAutoLayout(m);
     save();
     mmView.sel=parentId;
+    mmView.focusClues=cluesForNode(m,parentId).map(function(c){ return c.id; });
+    mmView.focusClue=null;
     renderMapEditor();
     renderClues();
-    toast("线索已关联到这个节点");
+    toast(already?"这条线索已经关联在这个节点上了":"线索已关联到这个节点");
+    return;
+  }
+  if(clueNodeIds(clue).length){
+    toast("拖到节点上可以再加一条关联；拖到空白会生成重复节点，已取消");
     return;
   }
   var rect=this.getBoundingClientRect();
@@ -5992,10 +6148,11 @@ $("#mm-stage").addEventListener("drop",function(e){
   var nn={id:uid(),text:text,note:note,key:false,parent:"",x:Math.round(Math.max(8,cx-95)),y:Math.round(Math.max(8,cy-36)),collapsed:false};
   m.nodes.push(nn);
   newId=nn.id;
-  clue.nodeId=newId;
+  setClueNodes(clue,[newId],m);
   if(m.type==="logic") mmAutoLayout(m);
   save();
   mmView.sel=newId;
+  mmView.focusClues=cluesForNode(m,newId).map(function(c){ return c.id; });
   renderMapEditor();
   renderClues();
   renderMapCards();
