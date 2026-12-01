@@ -122,6 +122,31 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rail-name{font-size:19px;font-weight:600;letter-spacing:.06em;line-height:1.4}
 .rail-alias{font-family:var(--mono);font-size:10px;color:var(--rail-faint);letter-spacing:.16em;margin-top:2px}
 .rail-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rail-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}
+.rail-meta .rail-tags{margin-top:0;flex:1;min-width:0}
+.rail-gear{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid var(--rail-rule-strong);border-radius:50%;color:var(--rail-faint);cursor:pointer;transition:color .15s,border-color .15s}
+.rail-gear:hover,.rail-gear[aria-expanded="true"]{color:var(--rail-ink);border-color:var(--rail-dim)}
+.rail-gear svg{width:13px;height:13px}
+.rail-settings{position:fixed;left:252px;bottom:18px;width:min(384px,calc(100vw - 272px));max-height:calc(100vh - 36px);overflow:auto;z-index:65;background:var(--paper);border:1px solid var(--ink);box-shadow:0 24px 60px -30px rgba(0,0,0,.7);padding:13px 16px 15px}
+.rs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.rs-head span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--ink)}
+.rs-close{border:0;background:none;font-size:16px;line-height:1;color:var(--faint);cursor:pointer;padding:0 2px}
+.rs-close:hover{color:var(--danger)}
+.rail-settings .theme-panel{margin:6px 0 0;border-top:0;border-bottom:0}
+.rail-settings .theme-panel[open]{padding-bottom:6px}
+.rail-settings .theme-summary{padding:8px 0}
+.rail-settings .theme-head{display:block}
+.rail-settings .theme-head > div{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rail-settings .theme-hint{font-size:10.5px;line-height:1.6}
+.rail-settings .theme-custom{gap:8px 12px;margin-top:12px}
+.rail-settings .th-color{font-size:10px}
+.rail-settings .th-fonts button{font-size:10px;padding:2px 6px}
+.rail-settings .theme-card .sw{height:24px}
+.rail-settings .theme-card .nm{padding:5px 6px;font-size:10px}
+.rail-settings .theme-card .nm em{display:none}
+.rail-settings .data-actions{margin-top:12px;grid-template-columns:1fr 1fr}
+.rail-settings #dl-html{grid-column:1/-1}
+.rail-settings .footnote{font-size:10px;line-height:1.7;margin-top:10px;color:var(--faint)}
 .tag{
   font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
   border:1px solid var(--rail-rule-strong);padding:2px 6px;color:var(--rail-dim);
@@ -452,6 +477,36 @@ body.crop-open{overflow:hidden}
 .state.broken{color:#7d4a3c;border-style:dashed;border-color:rgba(125,74,60,.45)}
 
 /* ===== 三栏模组记录 ===== */
+.log-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,15.5%);gap:clamp(12px,1.8vw,22px);align-items:start}
+.log-main{min-width:0}
+.log-wish{min-width:0;border-left:1px solid var(--rule);padding-left:clamp(10px,1.2vw,16px);align-self:stretch}
+.wish-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wish-headtext h3{margin:0;font-family:var(--serif);font-size:1.05rem;letter-spacing:.02em}
+.wish-headtext p{margin:2px 0 0;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.wish-newbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--mono);font-size:9px;padding:4px 6px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.wish-newbtn:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.wish-form{margin-top:10px;padding:9px;border:1px solid var(--rule);background:color-mix(in srgb,var(--paper) 88%,var(--ink) 12%)}
+.wish-form .input{width:100%;font-size:11px;padding:5px 6px;margin:3px 0 7px;box-sizing:border-box}
+.wish-label{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.wish-formbtn{display:flex;gap:6px;margin-top:2px}
+.wish-formbtn .btn{flex:1;padding:5px 6px;font-size:9px}
+.wish-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.wishcard{border:1px solid var(--rule);background:var(--paper);padding:9px 8px 7px;position:relative;display:flex;flex-direction:column;gap:7px;min-height:82px}
+.wishcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.wishcard-main{min-width:0;padding-left:5px}
+.wish-tend{display:inline-block;font-family:var(--mono);font-size:7px;letter-spacing:.1em;border:1px solid var(--rule);padding:1px 4px;color:var(--muted);margin-bottom:4px}
+.wishcard h4{margin:0;font-family:var(--serif);font-size:.92rem;line-height:1.3;word-break:break-word}
+.wish-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:auto}
+.wish-add{border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.wish-add:hover{background:var(--accent);color:var(--paper)}
+.wish-del{border:0;background:transparent;color:var(--muted);cursor:pointer;width:21px;height:21px;padding:0;display:grid;place-items:center;border-radius:2px}
+.wish-del:hover{color:#a4442f;background:color-mix(in srgb,#a4442f 12%,transparent)}
+.wish-del svg{width:13px;height:13px}
+.wish-empty{margin:14px 0 0;font-size:11px;color:var(--faint);line-height:1.7}
+@media(max-width:1080px){.log-grid{grid-template-columns:minmax(0,1fr)}.log-wish{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:16px}}
+.pf-row3{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:14px;align-items:start;margin-bottom:10px}
+.pf-row3 .field{margin-bottom:0}
+@media(max-width:1080px){.pf-row3{grid-template-columns:1fr 1fr}.pf-row3 .pf-contactcol{grid-column:1/-1}}
 .logcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
 .logcols > .empty{grid-column:1/-1}
 .logcol{min-width:0;padding:0 18px}
@@ -799,7 +854,7 @@ body.drawer-open .drawer{transform:none}
 .theme-body{padding-top:4px}
 .theme-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .theme-hint{margin:0;font-size:12px;line-height:1.7;color:var(--dim);max-width:56ch}
-.theme-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:15px}
+.theme-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
 .theme-card{
   display:block;padding:0;background:transparent;border:1px solid var(--rule);
   cursor:pointer;text-align:left;transition:border-color .16s,box-shadow .16s;
@@ -1054,8 +1109,17 @@ textarea.autogrow{overflow:hidden;resize:none;min-height:64px}
 .cdossier-block p.none{color:var(--faint)}
 .cdossier-block.skill{border-left-color:var(--verd)}
 /* 角色 · 卡片视图 */
-.charcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px;padding-top:20px;border-top:2px solid var(--ink);margin-top:24px}
+.charcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:12px;padding-top:18px;border-top:2px solid var(--ink);margin-top:24px}
 .charcard2{display:flex;flex-direction:column;background:var(--paper-lift);border:1px solid var(--rule);padding:16px 16px 30px;min-height:250px;position:relative}
+.charcard2.mincard{min-height:104px;padding:14px 34px 14px 14px;justify-content:flex-start;cursor:pointer;transition:border-color .15s,transform .15s}
+.charcard2.mincard:hover{border-color:var(--ink-a45);transform:translateY(-1px)}
+.mincard:before{width:26px;height:2px}
+.mincard .charcard2-head h3{font-size:16.5px}
+.mincard .charcard2-job{margin:6px 0 0;font-size:11.5px;line-height:1.5;letter-spacing:.04em;color:var(--dim);white-space:normal}
+.mincard .minfoot{margin-top:auto;padding-top:10px;min-height:16px}
+.mincard .charstar{position:absolute;right:7px;top:7px}
+.mincard .keydot{left:10px;bottom:9px}
+.mincard.dead{background:#f6ebe7;border-color:rgba(124,43,33,.32)}
 .charcard2:before{content:"";position:absolute;left:-1px;top:-1px;width:42px;height:3px;background:var(--red)}
 .charcard2-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .charcard2-head h3{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
@@ -1294,9 +1358,61 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
         <div class="rail-alias" id="rail-alias">NO ALIAS</div>
       </div>
     </div>
-    <div class="rail-tags" id="rail-tags"><span class="tag red">KP</span></div>
+    <div class="rail-meta">
+      <div class="rail-tags" id="rail-tags"><span class="tag red">KP</span></div>
+      <button class="rail-gear" type="button" id="rail-gear" aria-expanded="false" title="界面与数据设置">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 2.4v2M10 15.6v2M2.4 10h2M15.6 10h2M4.6 4.6l1.4 1.4M14 14l1.4 1.4M15.4 4.6L14 6M6 14l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+    </div>
   </div>
-  <p class="rail-foot">档案保存在本机浏览器，换设备前请先在「个人信息」里导出。</p>
+
+  <div class="rail-settings" id="rail-settings" hidden>
+    <div class="rs-head">
+      <span>界面与数据</span>
+      <button class="rs-close" type="button" id="rs-close" title="关闭">×</button>
+    </div>
+    <details class="theme-panel" id="theme-panel" open>
+      <summary class="theme-summary">
+        <span class="theme-sum-title">界面配色</span>
+        <span class="theme-sum" id="theme-sum">黑金 · 像素字</span>
+      </summary>
+      <div class="theme-body">
+        <div class="theme-head">
+          <div>
+            <p class="theme-hint">换一套配色，或分别调侧栏、纸面与强调色。像素字体可单独开关；设置只留在这台浏览器。</p>
+          </div>
+          <button class="btn small ghost" type="button" id="th-reset">黑金默认</button>
+        </div>
+        <div class="theme-presets" id="theme-presets" aria-label="界面配色预设"></div>
+        <div class="theme-custom">
+          <label class="th-color" for="th-sidebar"><span>侧栏</span><input type="color" id="th-sidebar" value="#15120b"><b id="th-sidebar-hex">#15120B</b></label>
+          <label class="th-color" for="th-paper"><span>纸面</span><input type="color" id="th-paper" value="#f4eddb"><b id="th-paper-hex">#F4EDDB</b></label>
+          <label class="th-color" for="th-accent"><span>强调</span><input type="color" id="th-accent" value="#8f6822"><b id="th-accent-hex">#8F6822</b></label>
+          <div class="th-fonts" id="th-fonts" aria-label="字体">
+            <span class="th-fonts-label">字体</span>
+            <button type="button" data-font="pixel" aria-pressed="true">像素</button>
+            <button type="button" data-font="serif" aria-pressed="false">宋体</button>
+            <button type="button" data-font="sans" aria-pressed="false">黑体</button>
+            <button type="button" data-font="kai" aria-pressed="false">楷体</button>
+            <button type="button" data-font="round" aria-pressed="false">圆体</button>
+            <button type="button" data-font="fangsong" aria-pressed="false">仿宋</button>
+          </div>
+          <span class="th-mode" id="th-mode">预设 · 黑金</span>
+        </div>
+      </div>
+    </details>
+    <div class="data-actions">
+      <button class="btn small ghost" type="button" id="export-btn">导出档案 JSON</button>
+      <button class="btn small ghost" type="button" id="import-btn">导入档案</button>
+      <button class="btn small ghost" type="button" id="reset-demo">恢复示例</button>
+      <button class="btn small red" type="button" id="wipe-btn">清空全部</button>
+      <button class="btn small ghost" type="button" id="dl-html">下载 HTML（含当前数据）</button>
+    </div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <p class="footnote">数据只存在这台浏览器。换设备前请导出 JSON 或下载 HTML；导入时同名档案按新文件覆盖，不会合并。</p>
+  </div>
+
+  <p class="rail-foot">档案保存在本机浏览器，换设备前点上方齿轮导出。</p>
 </aside>
 
 <main class="main">
@@ -1351,6 +1467,8 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
           </div>
         </div>
 
+        <div class="log-grid">
+        <div class="log-main">
         <div class="logtools">
           <span class="logtools-label">视图</span>
           <div class="seg mini" id="log-view" role="group" aria-label="档案视图">
@@ -1409,6 +1527,35 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
         </details>
 
         <div class="logcols" id="log-list" style="margin-top:20px"></div>
+        </div>
+
+        <aside class="log-wish" id="log-wish" aria-labelledby="wish-title">
+          <div class="wish-head">
+            <div class="wish-headtext">
+              <h3 id="wish-title">心愿单</h3>
+              <p>想跑的模组</p>
+            </div>
+            <button class="wish-newbtn" type="button" id="wish-new" title="新建心愿">＋ 新建</button>
+          </div>
+          <form class="wish-form" id="wish-form" autocomplete="off" hidden>
+            <label class="wish-label" for="wish-name">模组名</label>
+            <input class="input" id="wish-name" type="text" maxlength="60" placeholder="例如：追书人">
+            <label class="wish-label" for="wish-tend">倾向</label>
+            <select class="input" id="wish-tend">
+              <option value="kp">KP</option>
+              <option value="pl" selected>PL</option>
+              <option value="kpl">KPL</option>
+              <option value="ob">OB</option>
+            </select>
+            <div class="wish-formbtn">
+              <button class="btn small" type="submit">保存</button>
+              <button class="btn small ghost" type="button" id="wish-cancel">取消</button>
+            </div>
+          </form>
+          <div class="wish-list" id="wish-list"></div>
+          <p class="wish-empty" id="wish-empty">还没有心愿，点右上角「新建」写下想跑的本子。</p>
+        </aside>
+        </div>
       </div>
     </section>
 
@@ -1613,9 +1760,8 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
         <div class="logtools">
           <span class="logtools-label">视图</span>
           <div class="seg mini" id="char-view" role="group" aria-label="角色视图">
-            <button type="button" data-charview="brief" aria-pressed="true">简略</button>
             <button type="button" data-charview="detail" aria-pressed="false">详细</button>
-            <button type="button" data-charview="card" aria-pressed="false">卡片</button>
+            <button type="button" data-charview="card" aria-pressed="true">卡片</button>
           </div>
         </div>
         <div class="charlist" id="chars-list"></div>
@@ -1667,6 +1813,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
               <div class="field"><label for="pf-name">名称</label><input class="input" id="pf-name" maxlength="24" placeholder="玩家"></div>
               <div class="field"><label for="pf-alias">代号</label><input class="input" id="pf-alias" maxlength="24"></div>
             </div>
+            <div class="pf-row3">
             <div class="field">
               <label>称呼喜好 <span class="label-note">可多选</span></label>
               <div class="tageditor" id="pf-address" aria-label="称呼喜好，可多选">
@@ -1683,6 +1830,8 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
                 <button class="tagchip" type="button" data-sex="女" aria-pressed="false">女</button>
                 <button class="tagchip" type="button" data-sex="其他" aria-pressed="false">其他</button>
               </div>
+            </div>
+            <div class="field pf-contactcol"><label for="pf-contact">跑团社群 / 联系方式（可选）</label><input class="input" id="pf-contact" maxlength="60" placeholder="QQ 群号、跑团 Discord 等"></div>
             </div>
             <div class="field">
               <label>主要身份</label>
@@ -1712,7 +1861,6 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
               </div>
               <input class="input prefcustom-add" id="pf-pref-add" maxlength="6" placeholder="＋ 自定义，回车添加" aria-label="添加自定义倾向">
             </div>
-            <div class="field"><label for="pf-contact">跑团社群 / 联系方式（可选）</label><input class="input" id="pf-contact" maxlength="60" placeholder="QQ 群号、跑团 Discord 等"></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
               <button class="btn" type="submit">保存个人信息</button>
               <button class="btn ghost" type="button" id="pf-preview">查看总览</button>
@@ -1733,48 +1881,8 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
               <div class="line"><span>场次</span><b id="id-count">0 场</b></div>
               <div class="line"><span>结团率</span><b id="id-done">—</b></div>
             </div>
-            <div class="data-actions">
-              <button class="btn small ghost" type="button" id="export-btn">导出档案 JSON</button>
-              <button class="btn small ghost" type="button" id="import-btn">导入档案</button>
-              <button class="btn small ghost" type="button" id="reset-demo">恢复示例</button>
-              <button class="btn small red" type="button" id="wipe-btn">清空全部</button>
-            </div>
-            <input type="file" id="import-file" accept="application/json,.json" hidden>
-            <p class="footnote">所有内容只存在这台浏览器的 localStorage 里，不会上传。换设备、清缓存或换浏览器前，先导出 JSON；导入时同名档案按新文件覆盖，不会合并。</p>
           </div>
         </form>
-
-        <details class="theme-panel" id="theme-panel">
-          <summary class="theme-summary">
-            <span class="theme-sum-title">界面配色</span>
-            <span class="theme-sum" id="theme-sum">黑金 · 像素字</span>
-          </summary>
-          <div class="theme-body">
-            <div class="theme-head">
-              <div>
-                <p class="sheet-kicker">APPEARANCE / 界面</p>
-                <p class="theme-hint">换一套配色，或分别调侧栏、纸面与强调色。像素字体可单独开关；设置只留在这台浏览器。</p>
-              </div>
-              <button class="btn small ghost" type="button" id="th-reset">黑金默认</button>
-            </div>
-            <div class="theme-presets" id="theme-presets" aria-label="界面配色预设"></div>
-            <div class="theme-custom">
-              <label class="th-color" for="th-sidebar"><span>侧栏</span><input type="color" id="th-sidebar" value="#15120b"><b id="th-sidebar-hex">#15120B</b></label>
-              <label class="th-color" for="th-paper"><span>纸面</span><input type="color" id="th-paper" value="#f4eddb"><b id="th-paper-hex">#F4EDDB</b></label>
-              <label class="th-color" for="th-accent"><span>强调</span><input type="color" id="th-accent" value="#8f6822"><b id="th-accent-hex">#8F6822</b></label>
-              <div class="th-fonts" id="th-fonts" aria-label="字体">
-                <span class="th-fonts-label">字体</span>
-                <button type="button" data-font="pixel" aria-pressed="true">像素</button>
-                <button type="button" data-font="serif" aria-pressed="false">宋体</button>
-                <button type="button" data-font="sans" aria-pressed="false">黑体</button>
-                <button type="button" data-font="kai" aria-pressed="false">楷体</button>
-                <button type="button" data-font="round" aria-pressed="false">圆体</button>
-                <button type="button" data-font="fangsong" aria-pressed="false">仿宋</button>
-              </div>
-              <span class="th-mode" id="th-mode">预设 · 黑金</span>
-            </div>
-          </div>
-        </details>
 
         <details class="compat-panel" id="compat-panel" data-pref-side="kp">
           <summary class="compat-summary">
@@ -2368,7 +2476,8 @@ var THEME_PRESETS=[
   {id:"wax",name:"封蜡",en:"WAX SEAL",sidebar:"#171d17",paper:"#dedbcb",accent:"#9a2e1e"},
   {id:"pine",name:"松墨",en:"PINE INK",sidebar:"#111c17",paper:"#e7e5d6",accent:"#3f6a58"},
   {id:"night",name:"夜航",en:"NIGHT SAIL",sidebar:"#111827",paper:"#e9e9e1",accent:"#42608e"},
-  {id:"ash",name:"炭灰",en:"CHARCOAL",sidebar:"#252521",paper:"#f2f0e7",accent:"#68665b"}
+  {id:"ash",name:"炭灰",en:"CHARCOAL",sidebar:"#252521",paper:"#f2f0e7",accent:"#68665b"},
+  {id:"mistblue",name:"雾蓝灰",en:"MIST BLUE",sidebar:"#2b343d",paper:"#edf0f2",accent:"#5b7a8c"}
 ];
 var THEME_FONTS=[
   {id:"pixel",name:"像素",stack:'"Fusion Pixel 12px Proportional Simplified Chinese","Noto Serif SC","Songti SC",serif'},
@@ -2530,7 +2639,7 @@ function applyAndSaveTheme(t){
   save();
 }
 function blankState(){
-  return {profile:emptyProfile(),entries:[],chars:[],demo:false,customTags:[],listView:"brief",charView:"brief",theme:normalizeTheme(null),invest:normalizeInvest(null)};
+  return {profile:emptyProfile(),entries:[],chars:[],wishes:[],demo:false,customTags:[],listView:"brief",charView:"card",theme:normalizeTheme(null),invest:normalizeInvest(null)};
 }
 function stateFromRaw(raw){
   if(!raw) return blankState();
@@ -2547,6 +2656,7 @@ function stateFromRaw(raw){
       profile:prof,
       entries:Array.isArray(o.entries)?o.entries.map(normalizeEntry).filter(Boolean):[],
       chars:normalizeChars(o.chars),
+      wishes:normalizeWishes(o.wishes),
       demo:!!o.demo,
       customTags:Array.isArray(o.customTags)?o.customTags.map(function(t){return String(t).trim();}).filter(Boolean).slice(0,MAX_CUSTOM_TAGS):[],
       listView:normalizeListView(o.listView),
@@ -2633,11 +2743,22 @@ function normalizeChar(c){
 function normalizeChars(list){
   return Array.isArray(list)?list.map(normalizeChar).filter(function(c){return c&&c.name;}):[];
 }
+function normalizeWishes(list){
+  if(!Array.isArray(list)) return [];
+  return list.map(function(w){
+    if(!w||typeof w!=="object") return null;
+    var title=String(w.title||"").trim().slice(0,60);
+    if(!title) return null;
+    var tend=String(w.tendency||"pl").toLowerCase();
+    if(["kp","pl","kpl","ob"].indexOf(tend)<0) tend="pl";
+    return {id:String(w.id||uid()),title:title,tendency:tend,at:Number(w.at)||Date.now()};
+  }).filter(Boolean).slice(0,100);
+}
 function normalizeListView(v){
   return (v==="detail"||v==="card")?v:"brief";
 }
 function normalizeCharView(v){
-  return (v==="detail"||v==="card")?v:"brief";
+  return (v==="detail")?"detail":"card";
 }
 var state=loadState();
 applyTheme(state.theme);
@@ -2679,7 +2800,7 @@ function idbGet(){
   });
 }
 function payloadOf(){
-  return {profile:state.profile,entries:state.entries,chars:state.chars,demo:!!state.demo,customTags:state.customTags,listView:normalizeListView(state.listView),charView:normalizeCharView(state.charView),theme:state.theme,invest:state.invest,savedAt:Date.now()};
+  return {profile:state.profile,entries:state.entries,chars:state.chars,wishes:state.wishes,demo:!!state.demo,customTags:state.customTags,listView:normalizeListView(state.listView),charView:normalizeCharView(state.charView),theme:state.theme,invest:state.invest,savedAt:Date.now()};
 }
 function save(){
   var payload=payloadOf();
@@ -3721,6 +3842,24 @@ function modCardHTML(e){
     '<div class="modcard-foot"><span>'+foot+'</span><span>'+esc(e.roleLabel||"")+'</span></div>'+
   '</button>';
 }
+function wishTendLabel(t){
+  return {kp:"KP",pl:"PL",kpl:"KPL",ob:"OB"}[t]||"PL";
+}
+function renderWishes(){
+  var box=$("#wish-list"), empty=$("#wish-empty");
+  if(!box) return;
+  var list=state.wishes||[];
+  if(empty) empty.hidden=!!list.length;
+  box.innerHTML=list.map(function(w){
+    return '<article class="wishcard" data-wish="'+esc(w.id)+'">'+
+      '<div class="wishcard-main"><span class="wish-tend">'+wishTendLabel(w.tendency)+'</span>'+
+      '<h4>'+esc(w.title)+'</h4></div>'+
+      '<div class="wish-actions">'+
+        '<button class="wish-add" type="button" data-wish-add="'+esc(w.id)+'">加入档案</button>'+
+        '<button class="wish-del" type="button" data-wish-del="'+esc(w.id)+'" title="删除这条心愿" aria-label="删除 '+esc(w.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></button>'+
+      '</div></article>';
+  }).join("");
+}
 function renderLog(){
   var all=sortedEntries();
   var kw=logSearch.trim().toLowerCase();
@@ -3741,6 +3880,7 @@ function renderLog(){
     b.setAttribute("aria-pressed",String(b.getAttribute("data-listview")===mode));
   });
   $("#log-count").textContent=state.entries.length+" 条档案";
+  renderWishes();
   $("#demo-banner").hidden=!hasDemo();
   var box=$("#log-list");
   box.className=(mode==="brief"?"logcols":"");
@@ -3843,17 +3983,12 @@ function charDossierHTML(c){
     '</div></article>';
 }
 function charMiniCardHTML(c){
-  var links=charFoundLinks(c).map(function(e){ return e.title; }).join(" / ");
-  return '<article class="charcard2'+(c.dead?" dead":"")+(c.key?" iskey":"")+'">'+
+  return '<article class="charcard2 mincard'+(c.dead?" dead":"")+(c.key?" iskey":"")+'" data-char-open="'+esc(c.id)+'">'+
     charKeyDotHTML(c)+
-    '<div class="charcard2-head"><h3'+(c.dead?' class="dead"':"")+'>'+esc(c.name)+'</h3>'+
-      '<button class="charcard-edit" type="button" data-char-edit="'+esc(c.id)+'">编辑</button>'+
-      charStarHTML(c)+'</div>'+
-    '<p class="charcard2-job">'+esc(c.job||"PC · NPC")+'</p>'+
-    charMetaHTML(c)+
-    (c.look?'<p class="charcard2-look">'+esc(c.look)+'</p>':"")+
-    '<p class="charcard2-skill"><b>SKILL</b>'+(c.skills?esc(c.skills):"未填写")+'</p>'+
-    '<div class="charcard2-foot"><span>关联模组</span><em>'+(links?esc(links):"未绑定")+'</em></div>'+
+    '<div class="charcard2-head"><h3'+(c.dead?' class="dead"':"")+'>'+esc(c.name)+'</h3></div>'+
+    '<p class="charcard2-job">'+esc(c.job||"职业未填写")+'</p>'+
+    '<div class="minfoot">'+(c.dead?'<span class="deadtag">已撕卡</span>':"")+'</div>'+
+    charStarHTML(c)+
   '</article>';
 }
 function renderChars(){
@@ -3865,17 +4000,16 @@ function renderChars(){
     b.setAttribute("aria-pressed",String(b.getAttribute("data-charview")===mode));
   });
   var list=state.chars.slice().sort(function(a,b){ return (b.fav?1:0)-(a.fav?1:0); });
-  box.className=(mode==="brief"?"charlist":"");
+  box.className="";
   var emptyHTML='<div class="empty char-empty"><span class="mono">NO CAST</span><h3>还没有角色</h3>'+
     '<p>把自己跑过的 PC、带过的 NPC 记进来，再绑到对应的模组记录。</p>'+
     '<p style="margin-top:16px"><button class="btn" type="button" data-char-new>＋ 新建角色</button></p></div>';
   if(!state.chars.length){
-    box.innerHTML=(mode==="brief")?emptyHTML:'<div class="'+(mode==="card"?"charcards":"chardetail")+'">'+emptyHTML+'</div>';
+    box.innerHTML='<div class="'+(mode==="card"?"charcards":"chardetail")+'">'+emptyHTML+'</div>';
     return;
   }
   if(mode==="detail"){ box.innerHTML='<div class="chardetail">'+list.map(charDossierHTML).join("")+'</div>'; return; }
-  if(mode==="card"){ box.innerHTML='<div class="charcards">'+list.map(charMiniCardHTML).join("")+'</div>'; return; }
-  box.innerHTML=list.map(charCardHTML).join("");
+  box.innerHTML='<div class="charcards">'+list.map(charMiniCardHTML).join("")+'</div>';
 }
 var editingChar=null, charLinks=[], chSex="", chEra="1920前后";
 function renderCharStatsEditor(st){
@@ -4171,8 +4305,6 @@ document.addEventListener("click",function(ev){
   var t=ev.target;
   var newChar=t.closest?t.closest("[data-char-new]"):null;
   if(newChar){ openChar(null); return; }
-  var editChar=t.closest?t.closest("[data-char-edit]"):null;
-  if(editChar){ openChar(editChar.getAttribute("data-char-edit")); return; }
   var favBtn=t.closest?t.closest("[data-char-fav]"):null;
   if(favBtn){
     var favId=favBtn.getAttribute("data-char-fav");
@@ -4183,11 +4315,15 @@ document.addEventListener("click",function(ev){
         state.chars[fi]=normalizeChar(state.chars[fi]);
         save(); renderChars();
         toast(on?"已收藏，置顶显示："+state.chars[fi].name:"已取消收藏："+state.chars[fi].name);
-        break;
+        return;
       }
     }
     return;
   }
+  var openCard=t.closest?t.closest("[data-char-open]"):null;
+  if(openCard){ openChar(openCard.getAttribute("data-char-open")); return; }
+  var editChar=t.closest?t.closest("[data-char-edit]"):null;
+  if(editChar){ openChar(editChar.getAttribute("data-char-edit")); return; }
 });
 
 /* ===== 个人信息页 ===== */
@@ -4350,6 +4486,7 @@ function renderAll(){
   renderStats();
   renderChars();
   renderInvest();
+  renderThemePanel();
   if(currentView==="profile") renderProfile();
 }
 
@@ -4512,6 +4649,44 @@ $("#dr-delete").addEventListener("click",function(){
 });
 
 // 快速建档
+// 心愿单
+$("#wish-new").addEventListener("click",function(){
+  $("#wish-form").hidden=false;
+  $("#wish-name").value="";
+  $("#wish-tend").value="pl";
+  $("#wish-name").focus();
+});
+$("#wish-cancel").addEventListener("click",function(){ $("#wish-form").hidden=true; });
+$("#wish-form").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var title=$("#wish-name").value.trim();
+  if(!title){ toast("给心愿写个模组名"); $("#wish-name").focus(); return; }
+  state.wishes.unshift({id:uid(),title:title.slice(0,60),tendency:$("#wish-tend").value,at:Date.now()});
+  save();
+  renderWishes();
+  $("#wish-form").hidden=true;
+  toast("已加入心愿单："+title);
+});
+$("#wish-list").addEventListener("click",function(ev){
+  var add=ev.target.closest?ev.target.closest("[data-wish-add]"):null;
+  if(add){
+    var w=null;
+    for(var i=0;i<state.wishes.length;i++){ if(state.wishes[i].id===add.getAttribute("data-wish-add")){ w=state.wishes[i]; break; } }
+    if(!w) return;
+    openEntry(null);
+    $("#en-title").value=w.title;
+    $("#en-title").focus();
+    toast("已带入模组名："+w.title+"，其余保持默认");
+    return;
+  }
+  var del=ev.target.closest?ev.target.closest("[data-wish-del]"):null;
+  if(del){
+    var id=del.getAttribute("data-wish-del");
+    state.wishes=state.wishes.filter(function(x){ return x.id!==id; });
+    save(); renderWishes();
+    toast("已删除这条心愿");
+  }
+});
 $("#quick-form").addEventListener("submit",function(ev){
   ev.preventDefault();
   var title=$("#qa-title").value.trim();
@@ -4778,6 +4953,28 @@ $("#th-reset").addEventListener("click",function(){
   toast("已恢复黑金配色与像素字体");
 });
 
+// 左侧齿轮：界面与数据设置
+var railSettingsEl=$("#rail-settings"), railGearEl=$("#rail-gear");
+function setRailSettings(open){
+  if(!railSettingsEl) return;
+  railSettingsEl.hidden=!open;
+  railGearEl.setAttribute("aria-expanded",String(open));
+  if(open) railSettingsEl.scrollTop=0;
+}
+railGearEl.addEventListener("click",function(e){
+  e.stopPropagation();
+  setRailSettings(railSettingsEl.hidden);
+});
+$("#rs-close").addEventListener("click",function(){ setRailSettings(false); });
+document.addEventListener("click",function(e){
+  if(!railSettingsEl||railSettingsEl.hidden) return;
+  if(e.target.closest&&(e.target.closest("#rail-settings")||e.target.closest("#rail-gear"))) return;
+  setRailSettings(false);
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&railSettingsEl&&!railSettingsEl.hidden) setRailSettings(false);
+});
+
 // 头像：选图时裁切，确认后固定
 var AV_MAX=480;
 var crop={img:null,z:1,x:50,y:50};
@@ -4907,7 +5104,7 @@ document.addEventListener("keydown",function(ev){
 
 // 导入导出
 $("#export-btn").addEventListener("click",function(){
-  var payload={exportedAt:new Date().toISOString(),app:"archive-room",profile:state.profile,entries:state.entries,chars:state.chars,customTags:state.customTags,listView:normalizeListView(state.listView),charView:normalizeCharView(state.charView),theme:state.theme,invest:state.invest};
+  var payload={exportedAt:new Date().toISOString(),app:"archive-room",profile:state.profile,entries:state.entries,chars:state.chars,wishes:state.wishes,customTags:state.customTags,listView:normalizeListView(state.listView),charView:normalizeCharView(state.charView),theme:state.theme,invest:state.invest};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var url=URL.createObjectURL(blob);
   var a=document.createElement("a");
@@ -4916,6 +5113,25 @@ $("#export-btn").addEventListener("click",function(){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },500);
   toast("已导出 JSON 文件");
+});
+function buildHtmlSnapshot(){
+  var json=JSON.stringify(state).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
+  var boot='<script>try{localStorage.setItem("coc.archive.v1",JSON.stringify('+json+'));}catch(e){}<\/script>';
+  var html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  var at=html.indexOf('<script');
+  if(at<0) at=html.indexOf('</body>');
+  if(at<0) at=html.length;
+  return html.slice(0,at)+boot+html.slice(at);
+}
+$("#dl-html").addEventListener("click",function(){
+  var blob=new Blob([buildHtmlSnapshot()],{type:"text/html;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;
+  a.download="档案室-"+(state.profile.name||"玩家")+"-"+todayStr()+".html";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },500);
+  toast("已下载 HTML，可直接打开或转发");
 });
 $("#import-btn").addEventListener("click",function(){ $("#import-file").click(); });
 $("#import-file").addEventListener("change",function(){
@@ -4932,13 +5148,14 @@ $("#import-file").addEventListener("change",function(){
       var entries=list.map(normalizeEntry).filter(Boolean);
       var prof=(o&&o.profile)?normalizeProfile(o.profile):state.profile;
       var chars=(o&&Array.isArray(o.chars))?normalizeChars(o.chars):[];
+      var wishes=(o&&Array.isArray(o.wishes))?normalizeWishes(o.wishes):[];
       var tags=(o&&Array.isArray(o.customTags))?o.customTags.map(function(t){return String(t).trim();}).filter(Boolean).slice(0,MAX_CUSTOM_TAGS):[];
       var th=(o&&o.theme)?normalizeTheme(o.theme):state.theme;
       var lv=normalizeListView(o&&o.listView);
       var cv=normalizeCharView(o&&o.charView);
       var inv=(o&&o.invest)?normalizeInvest(o.invest):{clues:[],maps:[]};
       if(confirm("导入 "+entries.length+" 条档案？当前 "+state.entries.length+" 条档案会被替换。")){
-        state.profile=prof; state.entries=entries; state.chars=chars; state.demo=false; state.customTags=tags; state.theme=th; state.listView=lv; state.charView=cv; state.invest=inv; applyTheme(th);
+        state.profile=prof; state.entries=entries; state.chars=chars; state.wishes=wishes; state.demo=false; state.customTags=tags; state.theme=th; state.listView=lv; state.charView=cv; state.invest=inv; applyTheme(th);
         save(); renderAll(); renderProfile(); toast("已导入 "+entries.length+" 条档案");
         ok=true;
       }else{ ok=true; }
@@ -5964,6 +6181,7 @@ function exportMapImage(){
 /* ===== 启动 ===== */
 $("#qa-role").value="PL";
 renderRail();
+renderThemePanel();
 route();
 if(typeof syncFromIDB==="function") syncFromIDB();
 if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){
