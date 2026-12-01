@@ -481,6 +481,7 @@ body.crop-open{overflow:hidden}
 .log-main{min-width:0}
 .log-wish{min-width:0;border-left:1px solid var(--rule);padding-left:clamp(10px,1.2vw,16px);align-self:stretch}
 .wish-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wish-headtext{transform:translateY(1.5mm)}
 .wish-headtext h3{margin:0;font-family:var(--serif);font-size:1.05rem;letter-spacing:.02em}
 .wish-headtext p{margin:2px 0 0;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
 .wish-newbtn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:9px;padding:4px 7px;border-radius:2px;cursor:pointer;white-space:nowrap;margin-top:2mm;flex:0 0 auto}
@@ -1283,8 +1284,15 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .mm-modal-card .keyrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .mm-modal-card .keyrow b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);font-weight:400}
 .linkrow{margin-top:11px}
-.linkrow label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin:0 0 4px}
-.linkrow select{width:100%;border:1px solid var(--rule);background:var(--paper-lift);padding:6px 8px;font-family:var(--serif);font-size:12.5px;color:var(--ink);outline:none}
+.linkrow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.linkrow-head label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin:0}
+#mm-link-count{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.06em}
+.linkpick{max-height:148px;overflow:auto;border:1px solid var(--rule);background:var(--paper-lift);padding:4px 6px}
+.linkpick:empty::after{content:"这张图还没有线索";display:block;padding:7px 2px;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+.linkpick label{display:flex;align-items:flex-start;gap:7px;padding:5px 2px;border-bottom:1px solid color-mix(in srgb,var(--rule) 55%,transparent);font-family:var(--serif);font-size:11.5px;line-height:1.45;color:var(--ink);cursor:pointer}
+.linkpick label:last-child{border-bottom:0}
+.linkpick input{accent-color:var(--accent);margin:2px 0 0;flex:0 0 auto}
+.linkpick label span{min-width:0;word-break:break-word}
 .mm-modal-card .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .mm-modal-card .btn{min-height:32px;font-size:11px;padding:4px 10px}
 .clue-form{border:1px solid var(--rule);background:var(--surface-2);padding:12px;margin-bottom:14px}
@@ -1705,8 +1713,8 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
                     <b>标为关键 —— 会挂到这张导图的标题下，并同步成一张线索卡</b>
                   </div>
                   <div class="linkrow">
-                    <label for="mm-edit-link">关联线索</label>
-                    <select id="mm-edit-link"></select>
+                    <div class="linkrow-head"><label>关联线索 <span class="label-note">可多选</span></label><span id="mm-link-count"></span></div>
+                    <div class="linkpick" id="mm-edit-link" aria-label="关联线索，可多选"></div>
                   </div>
                   <div class="foot">
                     <button class="btn red" type="button" id="mm-edit-del">删除节点</button>
@@ -5274,7 +5282,7 @@ function invData(){
   return state.invest;
 }
 
-var mmView={mapId:null,scale:1,tx:24,ty:24,sel:null,editId:null,isNew:false,q:"",focusClue:null,pan:null,drag:null,moved:false};
+var mmView={mapId:null,scale:1,tx:24,ty:24,sel:null,editId:null,isNew:false,q:"",focusClue:null,focusClues:[],pan:null,drag:null,moved:false};
 var mmSearchTimer=null;
 function mmMap(){
   var inv=invData();
@@ -5416,12 +5424,14 @@ function openMap(id){
   if(!m) return;
   if(!m.started){ m.started=true; save(); }
   mmView.mapId=id; mmView.sel=null; mmView.scale=1; mmView.tx=24; mmView.ty=24;
-  mmView.q=""; mmView.focusClue=null;
+  mmView.q=""; mmView.focusClue=null; mmView.focusClues=[];
   $("#mm-search").value=""; $("#mm-hit").textContent="";
   $("#clue-form").hidden=true; clueEditId=null;
   if(m.type==="logic"){ mmAutoLayout(m); save(); }
   renderInvest();
-  if(m.nodes.length>1) mmFit();
+  mmFit();
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(mmFit); });
+  setTimeout(mmFit,80);
 }
 
 function renderMapEditor(){
@@ -5446,7 +5456,7 @@ function renderMapEditor(){
       (n.key?'<span class="mmkey">★ 关键</span>':"")+
       (hasClue&&!n.key?'<span class="mmclue">◆ 线索</span>':"")+
       (kids?'<span class="mmtag">'+kids+' 个子项</span>':"")+
-      (linkClue?'<button class="mm-chain" type="button" data-mm-chain="'+esc(linkClue.id)+'" title="查看关联线索"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.3 9.7l3.4-3.4"/><path d="M8.9 4.6l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.6 1.6"/><path d="M7.1 11.4l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.6-1.6"/></svg></button>':"")+
+      (linkClue?'<button class="mm-chain" type="button" data-mm-chain="'+esc(n.id)+'" title="查看关联线索"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.3 9.7l3.4-3.4"/><path d="M8.9 4.6l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.6 1.6"/><path d="M7.1 11.4l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.6-1.6"/></svg></button>':"")+
     '</div>';
   }).join("");
   canvas.innerHTML='<svg class="mm-links" id="mm-links" aria-hidden="true"></svg>'+html;
@@ -5489,13 +5499,21 @@ function mmDrawLinks(){
 
 function mmFit(){
   var m=mmMap(); if(!m||!m.nodes.length) return;
-  var stage=$("#mm-stage");
-  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-  m.nodes.forEach(function(n){
-    var p=mmNodePos(m,n);
-    minX=Math.min(minX,p.x); minY=Math.min(minY,p.y);
-    maxX=Math.max(maxX,p.x+190); maxY=Math.max(maxY,p.y+80);
+  var stage=$("#mm-stage"), canvas=$("#mm-canvas");
+  var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9, got=false;
+  var els=canvas?canvas.querySelectorAll(".mm-node"):[];
+  Array.prototype.forEach.call(els,function(el){
+    var x=el.offsetLeft, y=el.offsetTop, w=el.offsetWidth||190, hh=el.offsetHeight||80;
+    minX=Math.min(minX,x); minY=Math.min(minY,y);
+    maxX=Math.max(maxX,x+w); maxY=Math.max(maxY,y+hh); got=true;
   });
+  if(!got){
+    m.nodes.forEach(function(n){
+      var p=mmNodePos(m,n), hh=mmApproxH(n);
+      minX=Math.min(minX,p.x); minY=Math.min(minY,p.y);
+      maxX=Math.max(maxX,p.x+190); maxY=Math.max(maxY,p.y+hh);
+    });
+  }
   var w=stage.clientWidth||600, h=stage.clientHeight||500;
   var s=Math.min((w-70)/(maxX-minX||1),(h-70)/(maxY-minY||1),1.25);
   s=Math.max(0.3,Math.min(2.2,s));
@@ -5546,16 +5564,22 @@ function mmSyncKeyClue(map,n){
   }
 }
 
+function updateLinkCount(){
+  var box=$("#mm-edit-link"), out=$("#mm-link-count");
+  if(!out) return;
+  var n=box?box.querySelectorAll('input[type="checkbox"]:checked').length:0;
+  out.textContent=n?n+" 条已选":"";
+}
 function fillLinkSelect(m,n){
-  var sel=$("#mm-edit-link");
-  if(!sel) return;
-  var linked=null;
-  (m.clues||[]).forEach(function(c){ if(!linked&&c.nodeId===n.id) linked=c; });
-  sel.innerHTML='<option value="">不关联线索</option>'+(m.clues||[]).map(function(c){
-    var t=String(c.text||"").split("\n")[0].slice(0,26);
-    return '<option value="'+esc(c.id)+'">'+esc(t)+(c.auto?"（导图）":(c.people?" · "+esc(c.people.slice(0,8)):""))+'</option>';
+  var box=$("#mm-edit-link");
+  if(!box) return;
+  box.innerHTML=(m.clues||[]).map(function(c){
+    var t=String(c.text||"").split("\n")[0].slice(0,60);
+    var meta=c.auto?"导图生成":(c.people?"关键人物："+c.people.slice(0,12):"");
+    return '<label><input type="checkbox" value="'+esc(c.id)+'"'+(c.nodeId===n.id?" checked":"")+'>'+
+      '<span>'+esc(t)+(meta?'<em style="font-style:normal;color:var(--faint);font-size:9px;font-family:var(--mono)"> · '+esc(meta)+'</em>':"")+'</span></label>';
   }).join("");
-  sel.value=linked?linked.id:"";
+  updateLinkCount();
 }
 function openNodeEdit(id,isNew){
   var m=mmMap(), n=mmNodeById(m,id);
@@ -5585,16 +5609,15 @@ function saveNodeEdit(){
   n.key=$("#mm-edit-key").checked;
   mmSyncKeyClue(m,n);
 
-  var linkSel=$("#mm-edit-link");
-  var linkId=linkSel?linkSel.value:"";
-  m.clues.forEach(function(c){ if(c.nodeId===n.id&&c.id!==linkId) c.nodeId=""; });
-  if(linkId){
-    m.clues.forEach(function(c){ if(c.id===linkId) c.nodeId=n.id; });
-  }else{
-    m.clues.forEach(function(c){ if(c.nodeId===n.id) c.nodeId=""; });
-  }
+  var boxes=$("#mm-edit-link")?$("#mm-edit-link").querySelectorAll('input[type="checkbox"]'):[];
+  var keep={};
+  Array.prototype.forEach.call(boxes,function(b){ if(b.checked) keep[b.value]=true; });
+  if(n.key) m.clues.forEach(function(c){ if(c.auto&&c.nodeId===n.id) keep[c.id]=true; });
+  m.clues.forEach(function(c){ if(c.nodeId===n.id&&!keep[c.id]) c.nodeId=""; });
+  Array.prototype.forEach.call(boxes,function(b){ if(b.checked) m.clues.forEach(function(c){ if(c.id===b.value) c.nodeId=n.id; }); });
   if(m.type==="logic") mmAutoLayout(m);
-  mmView.focusClue=linkId||null;
+  mmView.focusClues=Object.keys(keep);
+  mmView.focusClue=null;
   mmView.sel=n.id;
 
   save();
@@ -5630,7 +5653,7 @@ function renderClues(){
   function hit(c){ return !!q && (String(c.text||"")+" "+String(c.people||"")+" "+String(c.module||"")).toLowerCase().indexOf(q)>=0; }
   var list=(m.clues||[]).slice().sort(function(a,b){
     var ha=(hit(a)?1:0), hb=(hit(b)?1:0);
-    var fa=(a.id===mmView.focusClue?1:0), fb=(b.id===mmView.focusClue?1:0);
+    var fa=((mmView.focusClues||[]).indexOf(a.id)>=0?1:0), fb=((mmView.focusClues||[]).indexOf(b.id)>=0?1:0);
     return hb-ha || fb-fa || (b.fav?1:0)-(a.fav?1:0) || (b.at||0)-(a.at||0);
   });
   $("#iv-clue-count").textContent=list.length?list.length+" 条":"";
@@ -5639,7 +5662,7 @@ function renderClues(){
     return;
   }
   box.innerHTML=list.map(function(c){
-    var linked=!!c.nodeId, focused=(c.id===mmView.focusClue), searched=hit(c);
+    var linked=!!c.nodeId, focused=((mmView.focusClues||[]).indexOf(c.id)>=0), searched=hit(c);
     return '<article class="cluecard'+(c.fav?" fav":"")+(linked?" linked":"")+(focused?" focus":"")+(searched?" search":"")+'" data-clue="'+esc(c.id)+'" draggable="'+(linked?"false":"true")+'">'+
       '<p class="clue-text">'+(searched?mmHi(c.text||"",q).replace(/\n/g,"<br>"):esc(c.text||"").replace(/\n/g,"<br>"))+'</p>'+
       '<span class="clue-src">'+(searched?'<span class="clue-hit">搜到</span>':"")+(focused?'<span class="clue-focus">关联</span>':"")+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已上图</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
@@ -5766,7 +5789,7 @@ $("#iv-editor").addEventListener("click",function(e){
   else if(act==="fit"){ mmFit(); }
   else if(act==="export"){ exportMapImage(); }
   else if(act==="close"){
-    mmView.mapId=null; mmView.sel=null; mmView.q=""; mmView.focusClue=null;
+    mmView.mapId=null; mmView.sel=null; mmView.q=""; mmView.focusClue=null; mmView.focusClues=[];
     closeNodeEdit();
     $("#mm-searchbar").hidden=true;
     $("#iv-map-search-btn").classList.remove("on");
@@ -5799,10 +5822,10 @@ $("#mm-stage").addEventListener("mousedown",function(e){
     mmView.sel=id; mmView.moved=false;
     document.querySelectorAll(".mm-node.sel").forEach(function(el){ el.classList.remove("sel"); });
     nodeEl.classList.add("sel");
-    var linkedClue=null;
-    (map2.clues||[]).forEach(function(c){ if(!linkedClue&&c.nodeId===id) linkedClue=c; });
-    var fid=linkedClue?linkedClue.id:null;
-    if(mmView.focusClue!==fid){ mmView.focusClue=fid; renderClues(); }
+    var ids=[];
+    (map2.clues||[]).forEach(function(c){ if(c.nodeId===id) ids.push(c.id); });
+    var same=ids.length===(mmView.focusClues||[]).length&&ids.every(function(x){ return (mmView.focusClues||[]).indexOf(x)>=0; });
+    if(!same){ mmView.focusClues=ids; mmView.focusClue=null; renderClues(); }
     if(map2&&map2.type==="logic"){ e.preventDefault(); return; }
     mmView.drag={el:nodeEl,node:node,sx:e.clientX,sy:e.clientY,ox:node.x,oy:node.y};
     e.preventDefault();
@@ -5845,7 +5868,9 @@ $("#mm-stage").addEventListener("click",function(e){
   var chain=e.target.closest("[data-mm-chain]");
   if(!chain) return;
   e.stopPropagation();
-  mmView.focusClue=chain.getAttribute("data-mm-chain");
+  var nodeId=chain.getAttribute("data-mm-chain"), m=mmMap(), ids=[];
+  if(m) (m.clues||[]).forEach(function(c){ if(c.nodeId===nodeId) ids.push(c.id); });
+  mmView.focusClues=ids; mmView.focusClue=null;
   renderClues();
 });
 $("#mm-stage").addEventListener("wheel",function(e){
@@ -5860,6 +5885,7 @@ $("#mm-stage").addEventListener("wheel",function(e){
 },{passive:false});
 
 /* 节点编辑面板 */
+$("#mm-edit-link").addEventListener("change",updateLinkCount);
 $("#mm-edit-save").addEventListener("click",saveNodeEdit);
 $("#mm-edit-cancel").addEventListener("click",function(){ closeNodeEdit(true); });
 $("#mm-edit-del").addEventListener("click",function(){
@@ -5924,7 +5950,6 @@ $("#mm-stage").addEventListener("drop",function(e){
   var newId=null;
   if(nodeEl){
     var parentId=nodeEl.getAttribute("data-mm-node");
-    m.clues.forEach(function(c){ if(c.nodeId===parentId&&c.id!==clue.id) c.nodeId=""; });
     clue.nodeId=parentId;
     if(m.type==="logic") mmAutoLayout(m);
     save();
