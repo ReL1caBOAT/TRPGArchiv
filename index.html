@@ -157,7 +157,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rail-foot{font-size:11px;line-height:1.6;color:var(--rail-faint);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--rail-rule-soft)}
 
 /* ===== 主区域 ===== */
-body.map-focus .main{background:var(--paper)}
 .main{padding:clamp(18px,3vw,44px) clamp(12px,2vw,28px);min-height:100vh;display:flex;flex-direction:column}
 @media (min-width:1000px){.main{padding-left:calc(238px + clamp(12px,2vw,28px))}}
 .wrap{max-width:1600px;width:100%;margin:auto}
@@ -1189,8 +1188,8 @@ body.charopen #char-drawer{transform:none}
 /* ===== 调查中 ===== */
 .inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:16px;border-top:0}
 #view-invest.map-open .view-head{display:none}
-#view-invest.map-open .sheet{margin:0 calc(-1 * clamp(12px,2vw,28px)) 0;padding:10px 16px 16px;border:0;box-shadow:none}
-#view-invest.map-open .inv-grid{height:calc(100vh - 96px);min-height:520px;margin-top:0;border-top:0}
+#view-invest.map-open .sheet{margin:0;padding:14px 18px 18px}
+#view-invest.map-open .inv-grid{height:auto;min-height:0;margin-top:0;border-top:0;align-items:stretch}
 #view-invest.map-open #mm-stage{height:calc(100vh - 252px);min-height:420px}
 .inv-grid.solo{grid-template-columns:minmax(0,1fr)}
 .inv-left{padding:16px 22px 22px 0;min-width:0}
@@ -5425,7 +5424,14 @@ function mmFillStage(){
   var stage=$("#mm-stage");
   if(!stage||!document.body.classList.contains("map-focus")) return;
   var top=stage.getBoundingClientRect().top;
-  var h=Math.max(420,window.innerHeight-top-8);
+  var sheet=stage.closest(".sheet");
+  var main=document.querySelector(".main");
+  var mainPad=main?parseFloat(getComputedStyle(main).paddingBottom)||0:0;
+  var sheetPad=0;
+  if(sheet){
+    sheetPad=(parseFloat(getComputedStyle(sheet).paddingBottom)||0)+(parseFloat(getComputedStyle(sheet).borderBottomWidth)||0);
+  }
+  var h=Math.max(360,window.innerHeight-top-mainPad-sheetPad);
   stage.style.height=h+"px";
 }
 function openMap(id){
