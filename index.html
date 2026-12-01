@@ -477,14 +477,14 @@ body.crop-open{overflow:hidden}
 .state.broken{color:#7d4a3c;border-style:dashed;border-color:rgba(125,74,60,.45)}
 
 /* ===== 三栏模组记录 ===== */
-.log-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,15.5%);gap:clamp(12px,1.8vw,22px);align-items:start}
+.log-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,20%);gap:clamp(12px,1.8vw,22px);align-items:start}
 .log-main{min-width:0}
 .log-wish{min-width:0;border-left:1px solid var(--rule);padding-left:clamp(10px,1.2vw,16px);align-self:stretch}
 .wish-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .wish-headtext h3{margin:0;font-family:var(--serif);font-size:1.05rem;letter-spacing:.02em}
 .wish-headtext p{margin:2px 0 0;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
-.wish-newbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--mono);font-size:9px;padding:4px 6px;border-radius:2px;cursor:pointer;white-space:nowrap}
-.wish-newbtn:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.wish-newbtn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:9px;padding:4px 7px;border-radius:2px;cursor:pointer;white-space:nowrap;margin-top:2mm;flex:0 0 auto}
+.wish-newbtn:hover{background:var(--ink);color:var(--paper);filter:brightness(1.16);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .wish-form{margin-top:10px;padding:9px;border:1px solid var(--rule);background:color-mix(in srgb,var(--paper) 88%,var(--ink) 12%)}
 .wish-form .input{width:100%;font-size:11px;padding:5px 6px;margin:3px 0 7px;box-sizing:border-box}
 .wish-label{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
@@ -504,7 +504,7 @@ body.crop-open{overflow:hidden}
 .wish-del svg{width:13px;height:13px}
 .wish-empty{margin:14px 0 0;font-size:11px;color:var(--faint);line-height:1.7}
 @media(max-width:1080px){.log-grid{grid-template-columns:minmax(0,1fr)}.log-wish{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:16px}}
-.pf-row3{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:14px;align-items:start;margin-bottom:10px}
+.pf-row3{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:18px;align-items:start;margin-bottom:10px}
 .pf-row3 .field{margin-bottom:0}
 @media(max-width:1080px){.pf-row3{grid-template-columns:1fr 1fr}.pf-row3 .pf-contactcol{grid-column:1/-1}}
 .logcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
