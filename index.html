@@ -5020,8 +5020,9 @@ function renderInvest(){
 function renderMapCards(){
   var box=$("#iv-maps"), ed=$("#iv-editor");
   var inv=invData();
-  if(mmView.mapId){ box.hidden=true; ed.hidden=false; return; }
-  box.hidden=false; ed.hidden=true;
+  var sb=$("#iv-map-search-btn");
+  if(mmView.mapId){ box.hidden=true; ed.hidden=false; if(sb) sb.style.display="inline-flex"; return; }
+  box.hidden=false; ed.hidden=true; if(sb) sb.style.display="none"; $("#mm-searchbar").hidden=true;
   if(!inv.maps.length){
     box.className="";
     box.innerHTML='<div class="inv-empty">还没有导图。点右上「＋ 新建导图」，从一个核心词开始往外长。</div>';
