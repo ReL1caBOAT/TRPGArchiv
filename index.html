@@ -1164,6 +1164,10 @@ body.charopen #char-drawer{transform:none}
 .mm-bar button:hover{border-color:var(--accent-65)}
 .mm-bar .zoom{font-family:var(--mono);font-size:10px;color:var(--dim);min-width:42px;text-align:center}
 .mm-bar .mm-hint{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--faint);margin-left:auto}
+.mm-modes{display:inline-flex;border:1px solid var(--rule);margin-right:4px}
+.mm-modes button{border:0!important;border-right:1px solid var(--rule)!important;background:var(--paper-lift);padding:5px 9px!important}
+.mm-modes button:last-child{border-right:0!important}
+.mm-modes button.on{background:var(--ink);color:var(--paper-lift)}
 .mm-stage{position:relative;height:420px;overflow:hidden;cursor:grab;background:
   radial-gradient(circle at 1px 1px,var(--ink-a12) 1px,transparent 0) 0 0/22px 22px}
 .mm-stage.dragging{cursor:grabbing}
@@ -1172,6 +1176,11 @@ body.charopen #char-drawer{transform:none}
 .mm-canvas.anim{transition:transform .34s ease}
 .mm-links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 .mm-node{position:absolute;width:190px;padding:9px 30px 9px 11px;border:1px solid var(--rule);background:var(--paper-lift);box-shadow:0 8px 18px -14px rgba(0,0,0,.55);font-size:13.5px;line-height:1.45;cursor:grab;user-select:none;overflow-wrap:anywhere}
+.inv-editor.logic .mm-node{cursor:default}
+.inv-editor.logic .mm-node:active{cursor:default}
+.mm-chain{position:absolute;right:4px;bottom:-9px;width:18px;height:18px;border:1px solid rgba(91,122,140,.35);background:var(--paper-lift);color:#5b7a8c;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mm-chain:hover{background:rgba(91,122,140,.14)}
+.mm-chain svg{width:13px;height:13px}
 .mm-node.root{border-left:3px solid var(--red);font-weight:600}
 .mm-node.key{border-left:3px solid #c9a227}
 .mm-node.sel{border-color:var(--accent-65);box-shadow:0 0 0 2px var(--accent-35)}
@@ -1202,6 +1211,9 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .mm-modal-card textarea{min-height:58px;resize:vertical;line-height:1.55}
 .mm-modal-card .keyrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .mm-modal-card .keyrow b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);font-weight:400}
+.linkrow{margin-top:11px}
+.linkrow label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin:0 0 4px}
+.linkrow select{width:100%;border:1px solid var(--rule);background:var(--paper-lift);padding:6px 8px;font-family:var(--serif);font-size:12.5px;color:var(--ink);outline:none}
 .mm-modal-card .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .mm-modal-card .btn{min-height:32px;font-size:11px;padding:4px 10px}
 .clue-form{border:1px solid var(--rule);background:var(--surface-2);padding:12px;margin-bottom:14px}
@@ -1221,6 +1233,10 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .cluecard .clue-text{margin:0;font-size:13px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
 .cluecard .clue-src{margin-top:9px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cluecard .clue-auto,.cluecard .clue-link{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#a5873f;border:1px solid var(--accent-35);padding:0 4px;margin-right:4px}
+.cluecard.focus{border-color:#5b7a8c;background:#eef3f5;box-shadow:0 0 0 2px rgba(91,122,140,.22)}
+.cluecard.search{border-color:#c9a227;background:#fbf4dc;box-shadow:0 0 0 2px rgba(201,162,39,.24)}
+.clue-hit{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#8a6d14;border:1px solid rgba(201,162,39,.5);padding:0 4px;margin-right:4px}
+.clue-focus{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#5b7a8c;border:1px solid rgba(91,122,140,.4);padding:0 4px;margin-right:4px}
 .clue-star{position:absolute;right:8px;top:6px;border:0;background:none;font-size:15px;line-height:1;cursor:pointer;color:var(--faint);padding:2px}
 .clue-star.on{color:#c9a227}
 .clue-del{position:absolute;right:8px;bottom:6px;border:0;background:none;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);cursor:pointer;opacity:.45;transition:opacity .15s}
@@ -1483,6 +1499,10 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 
             <div class="inv-editor" id="iv-editor" hidden>
               <div class="mm-bar">
+                <div class="mm-modes" aria-label="导图类型">
+                  <button type="button" data-mtype="mind" class="on">思维导图</button>
+                  <button type="button" data-mtype="logic">逻辑图</button>
+                </div>
                 <button type="button" data-mm="zoomout" title="缩小">−</button>
                 <span class="zoom" id="mm-zoom">100%</span>
                 <button type="button" data-mm="zoomin" title="放大">＋</button>
@@ -1520,6 +1540,10 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
                   <div class="keyrow">
                     <input type="checkbox" id="mm-edit-key">
                     <b>标为关键 —— 会挂到这张导图的标题下，并同步成一张线索卡</b>
+                  </div>
+                  <div class="linkrow">
+                    <label for="mm-edit-link">关联线索</label>
+                    <select id="mm-edit-link"></select>
                   </div>
                   <div class="foot">
                     <button class="btn red" type="button" id="mm-edit-del">删除节点</button>
@@ -4973,6 +4997,7 @@ function normalizeInvest(o){
     return {
       id:String(m.id||uid()),
       title:String(m.title||"未命名导图").slice(0,40),
+      type:(m.type==="logic"?"logic":"mind"),
       started:!!m.started,
       nodes:nodes,
       clues:clues
@@ -5014,7 +5039,7 @@ function invData(){
   return state.invest;
 }
 
-var mmView={mapId:null,scale:1,tx:24,ty:24,sel:null,editId:null,isNew:false,q:"",pan:null,drag:null,moved:false};
+var mmView={mapId:null,scale:1,tx:24,ty:24,sel:null,editId:null,isNew:false,q:"",focusClue:null,pan:null,drag:null,moved:false};
 var mmSearchTimer=null;
 function mmMap(){
   var inv=invData();
@@ -5088,20 +5113,71 @@ function renderMapCards(){
     return '<article class="mmcard" data-mm-open="'+esc(m.id)+'">'+
       '<h4>'+esc(m.title)+'</h4>'+
       '<p>'+(m.nodes.length?m.nodes.length+' 个节点 · '+(m.clues.length?m.clues.length+' 条线索':'还没有线索'):'空导图，点开就能长第一根枝')+'</p>'+
-      '<div class="mmmeta"><span class="mmbadge'+(m.started?' on':'')+'">'+(m.started?"进行中":"未启动")+'</span><span>'+esc((m.nodes[0]&&m.nodes[0].text)||"待编辑")+'</span></div>'+
+      '<div class="mmmeta"><span class="mmbadge'+(m.started?' on':'')+'">'+(m.started?"进行中":"未启动")+'</span><span class="mmbadge">'+(m.type==="logic"?"逻辑图":"思维导图")+'</span><span>'+esc((m.nodes[0]&&m.nodes[0].text)||"待编辑")+'</span></div>'+
       '<button class="mmdel" type="button" data-mm-delmap="'+esc(m.id)+'">删除</button>'+
     '</article>';
   }).join("");
 }
 
+function mmApproxH(n){
+  var tl=Math.max(1,Math.ceil(String(n.text||"").length/13));
+  var nl=n.note?Math.max(1,Math.ceil(String(n.note).length/17)):0;
+  return 26+tl*20+(nl?7+nl*16:0)+(n.key?14:0);
+}
+function mmAutoLayout(m){
+  if(!m||!m.nodes.length) return;
+  var NW=190, GX=54, GY=30, memo={};
+  function kidsOf(id){ return m.nodes.filter(function(n){ return n.parent===id; }); }
+  function sub(n){
+    if(memo[n.id]!=null) return memo[n.id];
+    var ks=kidsOf(n.id);
+    if(!ks.length){ memo[n.id]=mmApproxH(n); return memo[n.id]; }
+    var total=0;
+    ks.forEach(function(k){ total+=sub(k); });
+    total+=(ks.length-1)*GY;
+    memo[n.id]=Math.max(mmApproxH(n),total);
+    return memo[n.id];
+  }
+  function place(n,x,top){
+    var sh=sub(n), hh=mmApproxH(n);
+    n.x=Math.round(x);
+    n.y=Math.round(top+(sh-hh)/2);
+    var ks=kidsOf(n.id), cy=top;
+    ks.forEach(function(k){
+      place(k,x+NW+GX,cy);
+      cy+=sub(k)+GY;
+    });
+  }
+  var valid={};
+  m.nodes.forEach(function(n){ valid[n.id]=true; });
+  var roots=m.nodes.filter(function(n){ return !n.parent||!valid[n.parent]; });
+  var y=20;
+  roots.forEach(function(r){
+    place(r,20,y);
+    y+=sub(r)+40;
+  });
+}
+function mmApplyMode(m){
+  var ed=$("#iv-editor");
+  if(ed) ed.classList.toggle("logic",m&&m.type==="logic");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mtype]"),function(b){
+    b.classList.toggle("on",m&&b.getAttribute("data-mtype")===m.type);
+  });
+  var hint=document.querySelector(".mm-bar .mm-hint");
+  if(hint) hint.textContent=(m&&m.type==="logic")
+    ? "逻辑图按层级自动排布 · 拖空白平移 · 滚轮缩放 · 双击编辑"
+    : "拖节点移动 · 拖空白平移 · 滚轮缩放 · 双击编辑";
+}
 function openMap(id){
   var m=null, inv=invData();
   inv.maps.forEach(function(x){ if(x.id===id) m=x; });
   if(!m) return;
   if(!m.started){ m.started=true; save(); }
   mmView.mapId=id; mmView.sel=null; mmView.scale=1; mmView.tx=24; mmView.ty=24;
-  mmView.q=""; $("#mm-search").value=""; $("#mm-hit").textContent="";
+  mmView.q=""; mmView.focusClue=null;
+  $("#mm-search").value=""; $("#mm-hit").textContent="";
   $("#clue-form").hidden=true; clueEditId=null;
+  if(m.type==="logic"){ mmAutoLayout(m); save(); }
   renderInvest();
   if(m.nodes.length>1) mmFit();
 }
@@ -5109,11 +5185,14 @@ function openMap(id){
 function renderMapEditor(){
   var m=mmMap(); if(!m) return;
   $("#iv-editor").hidden=false;
+  mmApplyMode(m);
   $("#iv-clue-map").textContent=m.title;
   var canvas=$("#mm-canvas"), q=mmView.q, hidden=mmHidden(m), hits=0;
   var html=m.nodes.filter(function(n){ return !hidden[n.id]; }).map(function(n){
     var kids=mmChildren(m,n.id).length;
     var hasClue=(m.clues||[]).some(function(c){ return c.nodeId===n.id; });
+    var linkClue=null;
+    (m.clues||[]).forEach(function(c){ if(!linkClue&&c.nodeId===n.id) linkClue=c; });
     var hitq=mmCountHits(n.text+" "+n.note,q);
     hits+=hitq;
     var cls="mm-node"+(n.parent?"":" root")+(n.key?" key":"")+(n.collapsed?" collapsed":"")+(mmView.sel===n.id?" sel":"")+((q&&!hitq)?" dim":"")+((q&&hitq)?" hit":"");
@@ -5124,6 +5203,7 @@ function renderMapEditor(){
       (n.key?'<span class="mmkey">★ 关键</span>':"")+
       (hasClue&&!n.key?'<span class="mmclue">◆ 线索</span>':"")+
       (kids?'<span class="mmtag">'+kids+' 个子项</span>':"")+
+      (linkClue?'<button class="mm-chain" type="button" data-mm-chain="'+esc(linkClue.id)+'" title="查看关联线索"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.3 9.7l3.4-3.4"/><path d="M8.9 4.6l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.6 1.6"/><path d="M7.1 11.4l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.6-1.6"/></svg></button>':"")+
     '</div>';
   }).join("");
   canvas.innerHTML='<svg class="mm-links" id="mm-links" aria-hidden="true"></svg>'+html;
@@ -5191,6 +5271,7 @@ function mmAddNode(parentId,text){
   var n={id:uid(),text:String(text||"新节点").slice(0,80),note:"",key:false,parent:parent?parent.id:"",x:Math.round(x),y:Math.round(y),collapsed:false};
   m.nodes.push(n);
   if(parent&&parent.collapsed) parent.collapsed=false;
+  if(m.type==="logic") mmAutoLayout(m);
   mmView.sel=n.id;
   save();
   renderMapEditor();
@@ -5213,6 +5294,17 @@ function mmSyncKeyClue(map,n){
   }
 }
 
+function fillLinkSelect(m,n){
+  var sel=$("#mm-edit-link");
+  if(!sel) return;
+  var linked=null;
+  (m.clues||[]).forEach(function(c){ if(!linked&&c.nodeId===n.id) linked=c; });
+  sel.innerHTML='<option value="">不关联线索</option>'+(m.clues||[]).map(function(c){
+    var t=String(c.text||"").split("\n")[0].slice(0,26);
+    return '<option value="'+esc(c.id)+'">'+esc(t)+(c.auto?"（导图）":(c.people?" · "+esc(c.people.slice(0,8)):""))+'</option>';
+  }).join("");
+  sel.value=linked?linked.id:"";
+}
 function openNodeEdit(id,isNew){
   var m=mmMap(), n=mmNodeById(m,id);
   if(!n) return;
@@ -5220,6 +5312,7 @@ function openNodeEdit(id,isNew){
   $("#mm-edit-text").value=n.text;
   $("#mm-edit-note").value=n.note||"";
   $("#mm-edit-key").checked=!!n.key;
+  fillLinkSelect(m,n);
   $("#mm-edit").hidden=false;
   $("#mm-edit-text").focus();
   renderMapEditor();
@@ -5239,6 +5332,17 @@ function saveNodeEdit(){
   n.note=($("#mm-edit-note").value||"").trim().slice(0,160);
   n.key=$("#mm-edit-key").checked;
   mmSyncKeyClue(m,n);
+
+  var linkSel=$("#mm-edit-link");
+  var linkId=linkSel?linkSel.value:"";
+  m.clues.forEach(function(c){ if(c.nodeId===n.id&&c.id!==linkId) c.nodeId=""; });
+  if(linkId){
+    m.clues.forEach(function(c){ if(c.id===linkId) c.nodeId=n.id; });
+  }else{
+    m.clues.forEach(function(c){ if(c.nodeId===n.id) c.nodeId=""; });
+  }
+  if(m.type==="logic") mmAutoLayout(m);
+
   save();
   closeNodeEdit();
   renderMapEditor();
@@ -5267,8 +5371,12 @@ var clueEditId=null;
 function renderClues(){
   var m=mmMap(); if(!m) return;
   var box=$("#iv-clues");
+  var q=String(mmView.q||"").trim().toLowerCase();
+  function hit(c){ return !!q && (String(c.text||"")+" "+String(c.people||"")+" "+String(c.module||"")).toLowerCase().indexOf(q)>=0; }
   var list=(m.clues||[]).slice().sort(function(a,b){
-    return (b.fav?1:0)-(a.fav?1:0) || (b.at||0)-(a.at||0);
+    var ha=(hit(a)?1:0), hb=(hit(b)?1:0);
+    var fa=(a.id===mmView.focusClue?1:0), fb=(b.id===mmView.focusClue?1:0);
+    return hb-ha || fb-fa || (b.fav?1:0)-(a.fav?1:0) || (b.at||0)-(a.at||0);
   });
   $("#iv-clue-count").textContent=list.length?list.length+" 条":"";
   if(!list.length){
@@ -5276,14 +5384,16 @@ function renderClues(){
     return;
   }
   box.innerHTML=list.map(function(c){
-    var linked=!!c.nodeId;
-    return '<article class="cluecard'+(c.fav?" fav":"")+(linked?" linked":"")+'" data-clue="'+esc(c.id)+'" draggable="'+(linked?"false":"true")+'">'+
-      '<p class="clue-text">'+esc(c.text||"").replace(/\n/g,"<br>")+'</p>'+
-      '<span class="clue-src">'+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已上图</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
+    var linked=!!c.nodeId, focused=(c.id===mmView.focusClue), searched=hit(c);
+    return '<article class="cluecard'+(c.fav?" fav":"")+(linked?" linked":"")+(focused?" focus":"")+(searched?" search":"")+'" data-clue="'+esc(c.id)+'" draggable="'+(linked?"false":"true")+'">'+
+      '<p class="clue-text">'+(searched?mmHi(c.text||"",q).replace(/\n/g,"<br>"):esc(c.text||"").replace(/\n/g,"<br>"))+'</p>'+
+      '<span class="clue-src">'+(searched?'<span class="clue-hit">搜到</span>':"")+(focused?'<span class="clue-focus">关联</span>':"")+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已上图</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
       '<button class="clue-star'+(c.fav?" on":"")+'" type="button" data-clue-fav="'+esc(c.id)+'" title="收藏并置顶">'+(c.fav?"★":"☆")+'</button>'+
       '<button class="clue-del" type="button" data-clue-del="'+esc(c.id)+'">删除</button>'+
     '</article>';
   }).join("");
+  var topEl=box.querySelector(".cluecard.search")||box.querySelector(".cluecard.focus");
+  if(topEl) setTimeout(function(){ if(topEl.scrollIntoView) topEl.scrollIntoView({block:"nearest",behavior:"smooth"}); },30);
 }
 function openClueForm(id){
   var f=$("#clue-form"), m=mmMap();
@@ -5312,7 +5422,7 @@ $("#map-form").addEventListener("submit",function(e){
   var title=($("#map-title").value||"").trim().slice(0,40);
   if(!title){ toast("先给导图起个名字"); $("#map-title").focus(); return; }
   var inv=invData();
-  var m={id:uid(),title:title,started:true,nodes:[{id:uid(),text:title,note:"",key:false,parent:"",x:40,y:40,collapsed:false}],clues:[]};
+  var m={id:uid(),title:title,type:"mind",started:true,nodes:[{id:uid(),text:title,note:"",key:false,parent:"",x:40,y:40,collapsed:false}],clues:[]};
   inv.maps.push(m);
   $("#map-form").hidden=true;
   save();
@@ -5379,6 +5489,19 @@ $("#clue-form").addEventListener("submit",function(e){
 
 /* 导图工具栏 */
 $("#iv-editor").addEventListener("click",function(e){
+  var modeBtn=e.target.closest("[data-mtype]");
+  if(modeBtn){
+    var mm=mmMap(); if(!mm) return;
+    var t=modeBtn.getAttribute("data-mtype");
+    if(mm.type!==t){
+      mm.type=t;
+      if(t==="logic") mmAutoLayout(mm);
+      save();
+      renderMapEditor();
+      mmFit();
+    }
+    return;
+  }
   var btn=e.target.closest("[data-mm]");
   if(!btn) return;
   var act=btn.getAttribute("data-mm"), m=mmMap();
@@ -5388,7 +5511,7 @@ $("#iv-editor").addEventListener("click",function(e){
   else if(act==="fit"){ mmFit(); }
   else if(act==="export"){ exportMapImage(); }
   else if(act==="close"){
-    mmView.mapId=null; mmView.sel=null; mmView.q="";
+    mmView.mapId=null; mmView.sel=null; mmView.q=""; mmView.focusClue=null;
     closeNodeEdit();
     $("#mm-searchbar").hidden=true;
     $("#iv-map-search-btn").classList.remove("on");
@@ -5421,6 +5544,7 @@ $("#mm-stage").addEventListener("mousedown",function(e){
     mmView.sel=id; mmView.moved=false;
     document.querySelectorAll(".mm-node.sel").forEach(function(el){ el.classList.remove("sel"); });
     nodeEl.classList.add("sel");
+    if(map2&&map2.type==="logic"){ e.preventDefault(); return; }
     mmView.drag={el:nodeEl,node:node,sx:e.clientX,sy:e.clientY,ox:node.x,oy:node.y};
     e.preventDefault();
     return;
@@ -5457,6 +5581,13 @@ document.addEventListener("mouseup",function(){
 $("#mm-stage").addEventListener("dblclick",function(e){
   var nodeEl=e.target.closest(".mm-node");
   if(nodeEl) openNodeEdit(nodeEl.getAttribute("data-mm-node"));
+});
+$("#mm-stage").addEventListener("click",function(e){
+  var chain=e.target.closest("[data-mm-chain]");
+  if(!chain) return;
+  e.stopPropagation();
+  mmView.focusClue=chain.getAttribute("data-mm-chain");
+  renderClues();
 });
 $("#mm-stage").addEventListener("wheel",function(e){
   e.preventDefault();
@@ -5534,19 +5665,24 @@ $("#mm-stage").addEventListener("drop",function(e){
   var newId=null;
   if(nodeEl){
     var parentId=nodeEl.getAttribute("data-mm-node");
-    var n=mmAddNode(parentId,text);
-    if(!n) return;
-    n.note=note;
-    newId=n.id;
-  }else{
-    var rect=this.getBoundingClientRect();
-    var cx=(e.clientX-rect.left-mmView.tx)/mmView.scale;
-    var cy=(e.clientY-rect.top-mmView.ty)/mmView.scale;
-    var nn={id:uid(),text:text,note:note,key:false,parent:"",x:Math.round(Math.max(8,cx-95)),y:Math.round(Math.max(8,cy-36)),collapsed:false};
-    m.nodes.push(nn);
-    newId=nn.id;
+    m.clues.forEach(function(c){ if(c.nodeId===parentId&&c.id!==clue.id) c.nodeId=""; });
+    clue.nodeId=parentId;
+    if(m.type==="logic") mmAutoLayout(m);
+    save();
+    mmView.sel=parentId;
+    renderMapEditor();
+    renderClues();
+    toast("线索已关联到这个节点");
+    return;
   }
+  var rect=this.getBoundingClientRect();
+  var cx=(e.clientX-rect.left-mmView.tx)/mmView.scale;
+  var cy=(e.clientY-rect.top-mmView.ty)/mmView.scale;
+  var nn={id:uid(),text:text,note:note,key:false,parent:"",x:Math.round(Math.max(8,cx-95)),y:Math.round(Math.max(8,cy-36)),collapsed:false};
+  m.nodes.push(nn);
+  newId=nn.id;
   clue.nodeId=newId;
+  if(m.type==="logic") mmAutoLayout(m);
   save();
   mmView.sel=newId;
   renderMapEditor();
@@ -5564,7 +5700,7 @@ $("#iv-map-search-btn").addEventListener("click",function(){
   if(show){ $("#mm-search").focus(); }
   else{
     $("#mm-search").value=""; mmView.q=""; $("#mm-hit").textContent="";
-    if(mmView.mapId) renderMapEditor();
+    if(mmView.mapId){ renderMapEditor(); renderClues(); }
   }
 });
 function mmFirstHit(){
@@ -5590,6 +5726,7 @@ $("#mm-search").addEventListener("input",function(){
   mmView.q=this.value.trim();
   if(!mmView.mapId) return;
   renderMapEditor();
+  renderClues();
   clearTimeout(mmSearchTimer);
   if(mmView.q){
     mmSearchTimer=setTimeout(function(){
