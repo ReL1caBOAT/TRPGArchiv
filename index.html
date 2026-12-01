@@ -1378,6 +1378,9 @@ html[data-glass="on"] body{
   background-attachment:fixed;
   background-size:cover;
   color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
 }
 html[data-glass="on"] body::after{
   opacity:.022;mix-blend-mode:soft-light;
@@ -1409,6 +1412,7 @@ html[data-glass="on"] .rail-gear{
   border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
 }
 html[data-glass="on"] .tag{border-radius:999px;background:rgba(255,255,255,.07)}
+html[data-glass="on"] :is(.rail-foot,.rail-alias,.brand-en,.tabs a .en){color:var(--rail-dim)}
 html[data-glass="on"] .topbar{
   background:linear-gradient(145deg,color-mix(in srgb,var(--paper-lift) 86%,transparent),color-mix(in srgb,var(--paper-lift) 58%,transparent) 54%,color-mix(in srgb,var(--paper-lift) 72%,transparent));
   border:1px solid rgba(255,255,255,.74);
@@ -2854,12 +2858,19 @@ function applyTheme(theme){
   var paperLight=lum(t.paper)>.52;
   var ink=paperLight?mix(t.paper,"#14110c",.90):mix(t.paper,"#f6f0e2",.88);
   var dim=mix(ink,t.paper,.28), faint=mix(ink,t.paper,.50);
+  var railDim=mix(railInk,t.sidebar,.36), railFaint=mix(railInk,t.sidebar,.56);
+  if(t.glass){
+    dim=mix(ink,t.paper,.20);
+    faint=mix(ink,t.paper,.40);
+    railDim=mix(railInk,t.sidebar,.28);
+    railFaint=mix(railInk,t.sidebar,.46);
+  }
   var lift=paperLight?mix(t.paper,"#ffffff",.20):mix(t.paper,"#ffffff",.06);
   var deep=paperLight?mix(t.paper,"#000000",.07):mix(t.paper,"#ffffff",.09);
   root.style.setProperty("--rail",t.sidebar);
   root.style.setProperty("--rail-ink",railInk);
-  root.style.setProperty("--rail-dim",mix(railInk,t.sidebar,.36));
-  root.style.setProperty("--rail-faint",mix(railInk,t.sidebar,.56));
+  root.style.setProperty("--rail-dim",railDim);
+  root.style.setProperty("--rail-faint",railFaint);
   root.style.setProperty("--rail-accent",railAccent);
   root.style.setProperty("--rail-avatar-bg",mix(t.sidebar,railInk,.10));
   root.style.setProperty("--rail-rule",rgbaHex(railInk,.18));
