@@ -5342,6 +5342,8 @@ function saveNodeEdit(){
     m.clues.forEach(function(c){ if(c.nodeId===n.id) c.nodeId=""; });
   }
   if(m.type==="logic") mmAutoLayout(m);
+  mmView.focusClue=linkId||null;
+  mmView.sel=n.id;
 
   save();
   closeNodeEdit();
@@ -5544,6 +5546,10 @@ $("#mm-stage").addEventListener("mousedown",function(e){
     mmView.sel=id; mmView.moved=false;
     document.querySelectorAll(".mm-node.sel").forEach(function(el){ el.classList.remove("sel"); });
     nodeEl.classList.add("sel");
+    var linkedClue=null;
+    (map2.clues||[]).forEach(function(c){ if(!linkedClue&&c.nodeId===id) linkedClue=c; });
+    var fid=linkedClue?linkedClue.id:null;
+    if(mmView.focusClue!==fid){ mmView.focusClue=fid; renderClues(); }
     if(map2&&map2.type==="logic"){ e.preventDefault(); return; }
     mmView.drag={el:nodeEl,node:node,sx:e.clientX,sy:e.clientY,ox:node.x,oy:node.y};
     e.preventDefault();
