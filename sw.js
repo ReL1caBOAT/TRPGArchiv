@@ -1,5 +1,5 @@
 /* 档案室 · 离线缓存 */
-const CACHE='coc-archive-v2';
+const CACHE='coc-archive-v3';
 const CORE=['./','./index.html'];
 
 self.addEventListener('install',function(e){
