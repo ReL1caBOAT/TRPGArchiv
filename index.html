@@ -1121,10 +1121,11 @@ body.charopen #char-drawer{transform:none}
 }
 
 /* ===== 调查中 ===== */
-.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:18px;border-top:2px solid var(--ink)}
-#view-invest.map-open .sheet-kicker,
-#view-invest.map-open #iv-title{display:none}
-#view-invest.map-open .sheet{padding-top:20px}
+.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:16px;border-top:0}
+#view-invest.map-open .view-head{display:none}
+#view-invest.map-open .sheet{margin:calc(-1 * clamp(18px,3vw,44px)) calc(-1 * clamp(16px,3vw,44px)) 0;padding:10px 16px 16px;border:0;box-shadow:none}
+#view-invest.map-open .inv-grid{height:calc(100vh - 96px);min-height:520px;margin-top:0;border-top:0}
+#view-invest.map-open #mm-stage{height:calc(100vh - 252px);min-height:420px}
 .inv-grid.solo{grid-template-columns:minmax(0,1fr)}
 .inv-left{padding:16px 22px 22px 0;min-width:0}
 .inv-right{padding:16px 0 22px 14px;border-left:1px solid var(--rule);min-width:0}
@@ -1475,7 +1476,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
             <!-- ===== 视图：调查中 ===== -->
     <section class="view" id="view-invest" data-view="invest" aria-labelledby="iv-title">
       <div class="sheet">
-        <header class="sheet-head">
+        <header class="view-head">
           <div>
             <p class="sheet-kicker">INVESTIGATION / 调查中</p>
             <h2 id="iv-title">调查中</h2>
@@ -5149,48 +5150,36 @@ function mmApproxH(n){
 }
 function mmAutoLayout(m){
   if(!m||!m.nodes.length) return;
-  var NW=190, GX=28, GY=42, memoW={}, memoH={};
+  var NW=190, GX=58, GY=32, memoH={};
   function kidsOf(id){ return m.nodes.filter(function(n){ return n.parent===id; }); }
-  function subW(n){
-    if(memoW[n.id]!=null) return memoW[n.id];
-    var ks=kidsOf(n.id);
-    if(!ks.length){ memoW[n.id]=NW; return NW; }
-    var total=0;
-    ks.forEach(function(k){ total+=subW(k); });
-    total+=(ks.length-1)*GX;
-    memoW[n.id]=Math.max(NW,total);
-    return memoW[n.id];
-  }
   function subH(n){
     if(memoH[n.id]!=null) return memoH[n.id];
     var ks=kidsOf(n.id), hh=mmApproxH(n);
     if(!ks.length){ memoH[n.id]=hh; return hh; }
-    var maxk=0;
-    ks.forEach(function(k){ maxk=Math.max(maxk,subH(k)); });
-    memoH[n.id]=hh+GY+maxk;
+    var total=0;
+    ks.forEach(function(k){ total+=subH(k); });
+    total+=(ks.length-1)*GY;
+    memoH[n.id]=Math.max(hh,total);
     return memoH[n.id];
   }
   function place(n,left,top){
-    var sw=subW(n), ks=kidsOf(n.id);
-    n.lx=Math.round(left+(sw-NW)/2);
-    n.ly=Math.round(top);
+    var sh=subH(n), hh=mmApproxH(n), ks=kidsOf(n.id);
+    n.lx=Math.round(left);
+    n.ly=Math.round(top+(sh-hh)/2);
     if(!ks.length) return;
-    var total=0;
-    ks.forEach(function(k){ total+=subW(k); });
-    total+=(ks.length-1)*GX;
-    var cx=left+(sw-total)/2, cy=top+mmApproxH(n)+GY;
+    var cx=left+NW+GX, cy=top;
     ks.forEach(function(k){
       place(k,cx,cy);
-      cx+=subW(k)+GX;
+      cy+=subH(k)+GY;
     });
   }
   var valid={};
   m.nodes.forEach(function(n){ valid[n.id]=true; });
   var roots=m.nodes.filter(function(n){ return !n.parent||!valid[n.parent]; });
-  var x=20, top=20;
+  var y=20;
   roots.forEach(function(r){
-    place(r,x,top);
-    x+=subW(r)+GX*2;
+    place(r,20,y);
+    y+=subH(r)+40;
   });
 }
 function mmApplyMode(m){
@@ -5269,8 +5258,10 @@ function mmDrawLinks(){
     var x1=pe.offsetLeft+pe.offsetWidth/2, y1=pe.offsetTop+pe.offsetHeight;
     var x2=ce.offsetLeft+ce.offsetWidth/2, y2=ce.offsetTop;
     if(m.type==="logic"){
-      var my=y1+(y2-y1)/2;
-      parts.push('<path d="M'+x1+' '+y1+' L'+x1+' '+my+' L'+x2+' '+my+' L'+x2+' '+y2+'" fill="none" stroke="rgba(36,31,22,.34)" stroke-width="1.2"/>');
+      var lx1=pe.offsetLeft+pe.offsetWidth, ly1=pe.offsetTop+pe.offsetHeight/2;
+      var lx2=ce.offsetLeft, ly2=ce.offsetTop+ce.offsetHeight/2;
+      var mx=lx1+(lx2-lx1)/2;
+      parts.push('<path d="M'+lx1+' '+ly1+' L'+mx+' '+ly1+' L'+mx+' '+ly2+' L'+lx2+' '+ly2+'" fill="none" stroke="rgba(36,31,22,.34)" stroke-width="1.2"/>');
       return;
     }
     var my2=(y1+y2)/2;
