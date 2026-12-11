@@ -1197,14 +1197,53 @@ body.charopen #char-drawer{transform:none}
 }
 
 /* ===== 调查中 ===== */
-.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) 18.5%;margin-top:16px;border-top:0}
+.inv-grid{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(200px,var(--clue-w,18.5%));margin-top:16px;border-top:0}
+/* 打开导图：整块右侧全屏铺满（左侧总栏保留） */
+#view-invest.map-open.on{
+  position:fixed;left:238px;top:0;right:0;bottom:0;z-index:45;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--paper);
+  animation:none;
+}
 #view-invest.map-open .view-head{display:none}
-#view-invest.map-open .sheet{margin:0;padding:14px 18px 18px}
-#view-invest.map-open .inv-grid{height:auto;min-height:0;margin-top:0;border-top:0;align-items:stretch}
-#view-invest.map-open #mm-stage{height:calc(100vh - 252px);min-height:420px}
+#view-invest.map-open .sheet{
+  margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
+  background:transparent;min-height:0;height:100%;display:flex;flex-direction:column;
+}
+#view-invest.map-open .inv-grid{
+  flex:1;min-height:0;height:100%;margin:0;border:0;gap:0;
+  grid-template-columns:minmax(0,1fr) minmax(200px,var(--clue-w,18.5%));
+}
+#view-invest.map-open .inv-left{
+  display:flex;flex-direction:column;min-height:0;padding:0;border:0;
+}
+#view-invest.map-open .inv-subhead{display:none}
+#view-invest.map-open .inv-editor{
+  flex:1;min-height:0;display:flex;flex-direction:column;border:0;background:transparent;
+}
+#view-invest.map-open #mm-stage{flex:1;height:auto;min-height:0;border-top:1px solid var(--rule)}
+#view-invest.map-open .inv-right{
+  padding:14px 16px 22px;overflow:auto;border-left:1px solid var(--rule);
+  background:color-mix(in srgb,var(--paper) 90%,var(--ink) 10%);
+}
+#view-invest.map-open .mm-bar{border-bottom:1px solid var(--rule)}
+body.map-focus{overflow:hidden}
+html[data-glass="on"] #view-invest.map-open.on{
+  background:color-mix(in srgb,var(--paper) 82%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.1);
+  backdrop-filter:blur(22px) saturate(1.1);
+}
+html[data-glass="on"] #view-invest.map-open .inv-right{
+  background:color-mix(in srgb,var(--paper) 62%,transparent);
+}
+@media(max-width:1080px){
+  #view-invest.map-open.on{left:0}
+  #view-invest.map-open .inv-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  #view-invest.map-open .inv-right{max-height:42vh;border-left:0;border-top:1px solid var(--rule)}
+}
 .inv-grid.solo{grid-template-columns:minmax(0,1fr)}
 .inv-left{padding:16px 22px 22px 0;min-width:0}
-.inv-right{padding:16px 0 22px 14px;border-left:1px solid var(--rule);min-width:0}
+.inv-right{position:relative;padding:16px 0 22px 14px;border-left:1px solid var(--rule);min-width:0}
 .inv-grid.solo .inv-left{padding-right:0}
 .inv-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .inv-subhead h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.06em}
@@ -1321,7 +1360,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .clue-form .btn{min-height:32px;font-size:11px;padding:4px 10px}
 .inv-clues{display:flex;flex-direction:column;gap:12px}
 .clue-hint{font-family:var(--mono);font-size:9px;letter-spacing:.06em;line-height:1.6;color:var(--faint);margin:-4px 0 12px}
-.cluecard{position:relative;border:1px solid var(--rule);background:var(--surface-3);padding:12px 34px 30px 14px;cursor:pointer;transition:border-color .16s}
+.cluecard{position:relative;border:1px solid var(--rule);background:var(--surface-3);padding:12px 34px 30px 14px;cursor:default;transition:border-color .16s}
 .cluecard[draggable="true"]{cursor:grab}
 .cluecard.dragging{opacity:.45}
 .cluecard:hover{border-color:var(--accent-55)}
@@ -1338,6 +1377,17 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .clue-del{position:absolute;right:8px;bottom:6px;border:0;background:none;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);cursor:pointer;opacity:.45;transition:opacity .15s}
 .cluecard:hover .clue-del{opacity:1}
 .clue-del:hover{color:var(--danger)}
+.cluecard .clue-acts{position:absolute;right:22px;bottom:6px;display:flex;gap:1px;opacity:.5;transition:opacity .15s}
+.cluecard:hover .clue-acts{opacity:1}
+.clue-mini{border:0;background:none;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);cursor:pointer;padding:2px 4px}
+.clue-mini:hover{color:var(--ink)}
+.clue-mini.del:hover{color:var(--danger)}
+.clue-grip{position:absolute;top:0;bottom:0;right:calc(var(--clue-w,18.5%) - 5px);width:10px;cursor:col-resize;z-index:8;background:transparent}
+.clue-grip::after{content:"";position:absolute;left:4px;top:50%;transform:translateY(-50%);width:2px;height:36px;background:var(--rule-soft);opacity:0;transition:opacity .15s}
+.clue-grip:hover::after,.clue-grip.on::after{opacity:1;background:var(--accent-65)}
+.inv-grid.solo .clue-grip{display:none}
+body.clue-resizing{cursor:col-resize;user-select:none}
+body.clue-resizing *{cursor:col-resize!important}
 .clue-rel{position:absolute;left:10px;bottom:5px;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(91,122,140,.22);background:rgba(91,122,140,.04);padding:1px 5px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#6b7c83;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
 .clue-rel svg{width:11px;height:11px;flex:none}
 .clue-rel:hover,.cluecard.linked .clue-rel{color:#4f6f80;border-color:rgba(91,122,140,.5);background:rgba(91,122,140,.1)}
@@ -1634,6 +1684,26 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
 @media (max-width:999px){
   html[data-glass="on"] .rail{border-radius:0 0 24px 24px;border-right:0;border-bottom:1px solid rgba(255,255,255,.22)}
 }
+.mm-bar .mm-back{
+  background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  font-weight:700;padding:7px 16px;font-size:11px;letter-spacing:.12em;border-radius:3px;
+}
+.mm-bar .mm-back:hover{filter:brightness(1.18);border-color:var(--ink);color:var(--paper)}
+html[data-glass="on"] .mm-bar button.mm-back{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--rail) 94%,transparent),color-mix(in srgb,var(--rail) 72%,transparent));
+  color:#f4fbfd;border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px -14px rgba(0,0,0,.5);
+}
+html[data-glass="on"] .mm-bar button.mm-back:hover{color:#fff;filter:brightness(1.15)}
+#view-invest.map-open .sheet::after{display:none}
+html[data-glass="on"] #view-invest.map-open .mm-bar{border-radius:0;background:color-mix(in srgb,var(--paper-lift) 52%,transparent)}
+html[data-glass="on"] #view-invest.map-open #mm-stage{border-radius:0}
+.mm-bar .mm-bar-title{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);
+  max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.mm-bar .mm-search-btn{width:28px;height:28px;flex:none}
+
 /* ===== v25 文本增强：保留换行 / 关键词标亮 / 栏位可调尺寸 ===== */
 .row-log,.row-notes,.mm-note,#home-intro,.dossier-block p,.cdossier-block p{white-space:pre-line;overflow-wrap:anywhere}
 textarea{min-width:72px}
@@ -1956,9 +2026,6 @@ html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent)
             <div class="inv-subhead">
               <h3>思维导图</h3>
               <div class="inv-tools">
-                <button class="mm-search-btn" type="button" id="iv-map-search-btn" title="搜索节点并高亮" style="display:none">
-                  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="8.4" cy="8.4" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="12.4" y1="12.4" x2="17" y2="17" stroke="currentColor" stroke-width="1.5"/></svg>
-                </button>
                 <span class="inv-count" id="iv-map-count"></span>
                 <button class="btn small" type="button" id="iv-new-map">＋ 新建导图</button>
               </div>
@@ -1982,6 +2049,11 @@ html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent)
 
             <div class="inv-editor" id="iv-editor" hidden>
               <div class="mm-bar">
+                <button class="mm-back" type="button" data-mm="close">← 返回列表</button>
+                <span class="mm-bar-title" id="mm-bar-title"></span>
+                <button class="mm-search-btn" type="button" id="iv-map-search-btn" title="搜索节点并高亮">
+                  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="8.4" cy="8.4" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="12.4" y1="12.4" x2="17" y2="17" stroke="currentColor" stroke-width="1.5"/></svg>
+                </button>
                 <div class="mm-modes" aria-label="导图类型">
                   <button type="button" data-mtype="mind" class="on">思维导图</button>
                   <button type="button" data-mtype="logic">逻辑图</button>
@@ -1995,7 +2067,6 @@ html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent)
                 <button type="button" data-mm="sibling">＋同级</button>
                 <button type="button" data-mm="del">删节点</button>
                 <button type="button" data-mm="export">导出图片</button>
-                <button type="button" data-mm="close">返回列表</button>
                 <span class="mm-hint">拖节点移动 · 拖空白平移 · 滚轮缩放 · 双击编辑</span>
               </div>
               <div class="mm-stage" id="mm-stage">
@@ -2054,6 +2125,8 @@ html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent)
               </div>
             </div>
           </section>
+
+          <div class="clue-grip" id="clue-grip" title="拖动调整线索栏宽度"></div>
 
           <aside class="inv-right" id="iv-right" aria-label="线索" hidden>
             <div class="inv-subhead">
@@ -5876,6 +5949,8 @@ function mmApplyMode(m){
 function mmFillStage(){
   var stage=$("#mm-stage");
   if(!stage||!document.body.classList.contains("map-focus")) return;
+  var view=document.getElementById("view-invest");
+  if(view&&view.classList.contains("map-open")){ stage.style.height=""; return; }
   var top=stage.getBoundingClientRect().top;
   var sheet=stage.closest(".sheet");
   var main=document.querySelector(".main");
@@ -5910,6 +5985,7 @@ function renderMapEditor(){
   $("#iv-editor").hidden=false;
   mmApplyMode(m);
   $("#iv-clue-map").textContent=m.title;
+  var bt=$("#mm-bar-title"); if(bt) bt.textContent="MAP / "+m.title;
   var canvas=$("#mm-canvas"), q=mmView.q, hidden=mmHidden(m), hits=0;
   var html=m.nodes.filter(function(n){ return !hidden[n.id]; }).map(function(n){
     var kids=mmChildren(m,n.id).length;
@@ -6154,7 +6230,10 @@ function renderClues(){
       '<span class="clue-src">'+(searched?'<span class="clue-hit">搜到</span>':"")+(focused?'<span class="clue-focus">关联</span>':"")+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已关联 '+ids.length+' 个节点</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
       '<button class="clue-star'+(c.fav?" on":"")+'" type="button" data-clue-fav="'+esc(c.id)+'" title="收藏并置顶">'+(c.fav?"★":"☆")+'</button>'+
       '<button class="clue-rel" type="button" data-clue-relate="'+esc(c.id)+'" title="关联节点，可多选"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.3 9.7l3.4-3.4"/><path d="M8.9 4.6l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.6 1.6"/><path d="M7.1 11.4l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.6-1.6"/></svg><span>关联节点'+(ids.length?' <i class="n">'+ids.length+'</i>':"")+'</span></button>'+
-      '<button class="clue-del" type="button" data-clue-del="'+esc(c.id)+'">删除</button>'+
+      '<div class="clue-acts">'+
+        '<button class="clue-mini" type="button" data-clue-edit="'+esc(c.id)+'" title="编辑这条线索">编辑</button>'+
+        '<button class="clue-mini del" type="button" data-clue-del="'+esc(c.id)+'" title="删除这条线索">删除</button>'+
+      '</div>'+
     '</article>';
   }).join("");
   var topEl=box.querySelector(".cluecard.search")||box.querySelector(".cluecard.focus");
@@ -6300,11 +6379,46 @@ $("#iv-clues").addEventListener("click",function(e){
     save(); renderClues(); toast("线索已删除");
     return;
   }
-  var card=e.target.closest("[data-clue]");
-  if(card) openClueForm(card.getAttribute("data-clue"));
+  var edt=e.target.closest("[data-clue-edit]");
+  if(edt){
+    e.stopPropagation();
+    openClueForm(edt.getAttribute("data-clue-edit"));
+    return;
+  }
 });
 
 $("#clue-cancel").addEventListener("click",function(){ $("#clue-form").hidden=true; clueEditId=null; });
+
+/* 线索栏宽度：拖左缘的把手左右调整，宽度记在本机 */
+(function(){
+  var grip=document.getElementById("clue-grip"), grid=document.getElementById("iv-grid");
+  if(!grip||!grid) return;
+  var WKEY="coc.clueW";
+  try{ var saved=localStorage.getItem(WKEY); if(saved) grid.style.setProperty("--clue-w",saved); }catch(e){}
+  var drag=null;
+  grip.addEventListener("pointerdown",function(ev){
+    ev.preventDefault();
+    var aside=document.getElementById("iv-right");
+    var w=aside?aside.getBoundingClientRect().width:280;
+    drag={x:ev.clientX,w:w};
+    grip.classList.add("on");
+    document.body.classList.add("clue-resizing");
+    if(grip.setPointerCapture){ try{ grip.setPointerCapture(ev.pointerId); }catch(e){} }
+  });
+  document.addEventListener("pointermove",function(ev){
+    if(!drag) return;
+    var maxW=Math.max(240,(window.innerWidth||1200)-238-320);
+    var w=Math.round(Math.min(maxW,Math.max(200,drag.w+(drag.x-ev.clientX))));
+    grid.style.setProperty("--clue-w",w+"px");
+  });
+  document.addEventListener("pointerup",function(){
+    if(!drag) return;
+    drag=null;
+    grip.classList.remove("on");
+    document.body.classList.remove("clue-resizing");
+    try{ localStorage.setItem(WKEY,grid.style.getPropertyValue("--clue-w")||""); }catch(e){}
+  });
+})();
 $("#clue-form").addEventListener("submit",function(e){
   e.preventDefault();
   var m=mmMap(); if(!m) return;
