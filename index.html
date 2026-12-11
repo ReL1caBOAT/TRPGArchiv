@@ -646,7 +646,7 @@ body.crop-open{overflow:hidden}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
   background-position:calc(100% - 18px) calc(1em + 6px),calc(100% - 13px) calc(1em + 6px);
   background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
-textarea{min-height:100px;resize:vertical;line-height:1.72}
+textarea{min-height:100px;resize:both;line-height:1.72}
 .input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);background:var(--surface-3)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
@@ -1104,7 +1104,7 @@ body.drawer-open .drawer{transform:none}
 .chdead input{width:15px;height:15px;accent-color:#7c2b21;flex:none;margin:0}
 .importer{display:flex;align-items:center;gap:12px;margin-top:9px;flex-wrap:wrap}
 .importer-hint{font-size:10.5px;line-height:1.6;color:var(--faint)}
-textarea.autogrow{overflow:hidden;resize:none;min-height:64px}
+textarea.autogrow{overflow:hidden;resize:both;min-height:64px}
 /* 角色 · 详细视图 */
 .chardetail{display:flex;flex-direction:column;border-top:2px solid var(--ink);margin-top:24px}
 .cdossier{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(18px,3vw,34px);border-bottom:1px solid var(--rule-soft);padding:20px 0 34px}
@@ -1294,7 +1294,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .mm-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .mm-modal-card label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin:0 0 4px}
 .mm-modal-card input[type=text],.mm-modal-card textarea{width:100%;border:1px solid var(--rule);background:var(--paper-lift);padding:6px 9px;font-family:var(--serif);font-size:13px;color:var(--ink);outline:none}
-.mm-modal-card textarea{min-height:58px;resize:vertical;line-height:1.55}
+.mm-modal-card textarea{min-height:58px;resize:both;line-height:1.55}
 .mm-modal-card .keyrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .mm-modal-card .keyrow b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);font-weight:400}
 .linkrow{margin-top:11px}
@@ -1316,7 +1316,7 @@ mark{background:#f2df9a;color:inherit;padding:0 1px}
 .clue-form[hidden]{display:none}
 .clue-form label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin:0 0 4px}
 .clue-form textarea,.clue-form input{width:100%;border:1px solid var(--rule);background:var(--paper-lift);padding:7px 9px;font-family:var(--serif);font-size:13px;color:var(--ink);outline:none;margin-bottom:9px}
-.clue-form textarea{resize:vertical;min-height:96px;line-height:1.6}
+.clue-form textarea{resize:both;min-height:96px;line-height:1.6}
 .clue-form .row{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
 .clue-form .btn{min-height:32px;font-size:11px;padding:4px 10px}
 .inv-clues{display:flex;flex-direction:column;gap:12px}
@@ -1634,6 +1634,15 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
 @media (max-width:999px){
   html[data-glass="on"] .rail{border-radius:0 0 24px 24px;border-right:0;border-bottom:1px solid rgba(255,255,255,.22)}
 }
+/* ===== v25 文本增强：保留换行 / 关键词标亮 / 栏位可调尺寸 ===== */
+.row-log,.row-notes,.mm-note,#home-intro,.dossier-block p,.cdossier-block p{white-space:pre-line;overflow-wrap:anywhere}
+textarea{min-width:72px}
+.cluecard,.wishcard{resize:both;overflow:auto;min-width:120px}
+mark{background:#f2df9a;color:#241a0c;padding:0 .12em;border-radius:2px}
+html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent);color:inherit;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent);border-radius:3px}
+.hl-fab{position:fixed;z-index:150;display:none;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:10px;letter-spacing:.14em;cursor:pointer;box-shadow:0 12px 26px -14px rgba(0,0,0,.55)}
+.hl-fab.on{display:inline-block}
+.hl-fab:hover{filter:brightness(1.15)}
 </style>
 </head>
 <body>
@@ -1800,7 +1809,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
             <form class="quickbar" id="quick-form" autocomplete="off">
               <div class="field">
                 <label for="qa-title">模组名称</label>
-                <input class="input" id="qa-title" name="title" type="text" placeholder="例如：奈亚拉托提普的面具" maxlength="60">
+                <input class="input" id="qa-title" name="title" type="text" placeholder="例如：奈亚拉托提普的面具">
               </div>
               <div class="field">
                 <label for="qa-role">我的身份</label>
@@ -1850,7 +1859,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
           </div>
           <form class="wish-form" id="wish-form" autocomplete="off" hidden>
             <label class="wish-label" for="wish-name">模组名</label>
-            <input class="input" id="wish-name" type="text" maxlength="60" placeholder="例如：追书人">
+            <input class="input" id="wish-name" type="text" placeholder="例如：追书人">
             <label class="wish-label" for="wish-tend">倾向</label>
             <select class="input" id="wish-tend">
               <option value="kp">KP</option>
@@ -1962,7 +1971,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
 
             <form class="map-form" id="map-form" hidden>
               <label for="map-title">导图名称</label>
-              <input id="map-title" type="text" maxlength="40" placeholder="比如：幽巷失踪案">
+              <input id="map-title" type="text" placeholder="比如：幽巷失踪案">
               <div class="row">
                 <button class="btn ghost" type="button" id="map-cancel">取消</button>
                 <button class="btn" type="submit">创建导图</button>
@@ -2004,11 +2013,11 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
                   <div class="mm-edit-grid">
                     <div>
                       <label for="mm-edit-text">节点内容</label>
-                      <input id="mm-edit-text" type="text" maxlength="80" placeholder="这一条是什么">
+                      <input id="mm-edit-text" type="text" placeholder="这一条是什么">
                     </div>
                     <div>
                       <label for="mm-edit-note">备注</label>
-                      <textarea id="mm-edit-note" maxlength="160" placeholder="补充说明、原文摘录"></textarea>
+                      <textarea id="mm-edit-note" placeholder="补充说明、原文摘录"></textarea>
                     </div>
                   </div>
                   <div class="keyrow">
@@ -2057,9 +2066,9 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
             <p class="clue-hint">拖线索到节点上可建立关联；拖到空白会生成新节点。一条线索可以关联多个节点。</p>
             <form class="clue-form" id="clue-form" hidden>
               <label for="clue-text">内容</label>
-              <textarea id="clue-text" maxlength="500" placeholder="把原话或关键信息记下来"></textarea>
+              <textarea id="clue-text" placeholder="把原话或关键信息记下来"></textarea>
               <label for="clue-people">关键人物</label>
-              <input id="clue-people" type="text" maxlength="60" placeholder="涉及的人，多个用顿号隔开">
+              <input id="clue-people" type="text" placeholder="涉及的人，多个用顿号隔开">
               <div class="row">
                 <button class="btn ghost" type="button" id="clue-cancel">取消</button>
                 <button class="btn" type="submit" id="clue-save">保存线索</button>
@@ -2138,8 +2147,8 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
         <form id="profile-form" class="profile-grid" autocomplete="off">
           <div>
             <div class="grid2">
-              <div class="field"><label for="pf-name">名称</label><input class="input" id="pf-name" maxlength="24" placeholder="玩家"></div>
-              <div class="field"><label for="pf-alias">代号</label><input class="input" id="pf-alias" maxlength="24"></div>
+              <div class="field"><label for="pf-name">名称</label><input class="input" id="pf-name" placeholder="玩家"></div>
+              <div class="field"><label for="pf-alias">代号</label><input class="input" id="pf-alias"></div>
             </div>
             <div class="pf-row3">
             <div class="field">
@@ -2159,7 +2168,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
                 <button class="tagchip" type="button" data-sex="其他" aria-pressed="false">其他</button>
               </div>
             </div>
-            <div class="field pf-contactcol"><label for="pf-contact">跑团社群 / 联系方式（可选）</label><input class="input" id="pf-contact" maxlength="60" placeholder="QQ 群号、跑团 Discord 等"></div>
+            <div class="field pf-contactcol"><label for="pf-contact">跑团社群 / 联系方式（可选）</label><input class="input" id="pf-contact" placeholder="QQ 群号、跑团 Discord 等"></div>
             </div>
             <div class="field">
               <label>主要身份</label>
@@ -2170,13 +2179,13 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
               </div>
             </div>
             <div class="grid2">
-              <div class="field"><label for="pf-since">入坑年份</label><input class="input" id="pf-since" maxlength="10" placeholder="2019"></div>
-              <div class="field"><label for="pf-edition">常用规则</label><input class="input" id="pf-edition" maxlength="20" placeholder="CoC 7th"></div>
+              <div class="field"><label for="pf-since">入坑年份</label><input class="input" id="pf-since" placeholder="2019"></div>
+              <div class="field"><label for="pf-edition">常用规则</label><input class="input" id="pf-edition" placeholder="CoC 7th"></div>
             </div>
-            <div class="field"><label for="pf-bio">简介</label><textarea id="pf-bio" maxlength="120" placeholder="偏爱调查向模组，最怕玩家在图书馆连续大成功。"></textarea><p class="hint">最多 120 字，显示在主页「简介」栏，只留在这台电脑的档案里。</p></div>
+            <div class="field"><label for="pf-bio">简介</label><textarea id="pf-bio" placeholder="偏爱调查向模组，最怕玩家在图书馆连续大成功。"></textarea><p class="hint">最多 120 字，显示在主页「简介」栏，只留在这台电脑的档案里。</p></div>
             <div class="field">
               <label for="pf-tags">个人标签</label>
-              <input class="input" id="pf-tags" maxlength="60" placeholder="用「、」或逗号分隔，如：长团、语音团">
+              <input class="input" id="pf-tags" placeholder="用「、」或逗号分隔，如：长团、语音团">
               <p class="hint">最多 6 个，显示在个人卡上。</p>
             </div>
             <div class="field">
@@ -2187,7 +2196,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
                 <button class="tagchip" type="button" data-pref="线性" aria-pressed="false">线性</button>
                 <button class="tagchip" type="button" data-pref="coj" aria-pressed="false">coj</button>
               </div>
-              <input class="input prefcustom-add" id="pf-pref-add" maxlength="6" placeholder="＋ 自定义，回车添加" aria-label="添加自定义倾向">
+              <input class="input prefcustom-add" id="pf-pref-add" placeholder="＋ 自定义，回车添加" aria-label="添加自定义倾向">
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
               <button class="btn" type="submit">保存个人信息</button>
@@ -2304,7 +2313,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
   <form class="drawer-body" id="entry-form" autocomplete="off">
     <div class="field">
       <label for="en-title">模组名称</label>
-      <input class="input" id="en-title" maxlength="60" placeholder="模组名，或一句你的称呼">
+      <input class="input" id="en-title" placeholder="模组名，或一句你的称呼">
     </div>
     <div class="field">
       <label>我的身份</label>
@@ -2315,7 +2324,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
       </div>
     </div>
     <div class="grid3">
-      <div class="field"><label for="en-rolelabel">身份备注</label><input class="input" id="en-rolelabel" maxlength="30"></div>
+      <div class="field"><label for="en-rolelabel">身份备注</label><input class="input" id="en-rolelabel"></div>
       <div class="field"><label for="en-status">状态</label><select id="en-status"><option value="进行中">进行中</option><option value="已结团">已结团</option><option value="搁置">搁置</option><option value="卫星中">卫星中</option><option value="中断">中断</option></select></div>
       <div class="field"><label for="en-rules">模组规则</label><select id="en-rules"><option value="CoC 6th">CoC 6th</option><option value="CoC 7th" selected>CoC 7th</option><option value="其他">其他</option></select></div>
     </div>
@@ -2324,12 +2333,12 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
       <div class="field" id="en-sessions-field"><label for="en-sessions">场次</label><input class="input" id="en-sessions" type="number" min="1" max="999" step="1" value="1"></div>
       <div class="field" id="en-ho-field"><label for="en-ho">HO 位（PL）</label><input class="input" id="en-ho" type="number" min="0" max="999" step="1" placeholder="留空 = 无"></div>
     </div>
-    <div class="field" id="en-party-field"><label for="en-party">同伴</label><input class="input" id="en-party" maxlength="40"></div>
+    <div class="field" id="en-party-field"><label for="en-party">同伴</label><input class="input" id="en-party"></div>
     <div class="sect">
       <label class="sect-label">模组种类 / MODULE TAGS</label>
       <div class="tageditor" id="en-tags"></div>
       <div class="tagadd">
-        <input class="input" id="tag-new" maxlength="10" placeholder="自定义标签，如：克苏鲁神话">
+        <input class="input" id="tag-new" placeholder="自定义标签，如：克苏鲁神话">
         <button class="btn small ghost" type="button" id="tag-add">添加</button>
       </div>
     </div>
@@ -2337,23 +2346,23 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
     <div class="sect" id="en-card-group">
       <label class="sect-label">角色卡 / PLAYER CHARACTER</label>
       <div class="grid2">
-        <div class="field"><label for="en-pcname">PC 名字</label><input class="input" id="en-pcname" maxlength="24"></div>
-        <div class="field"><label for="en-pcjob">职业 / 定位</label><input class="input" id="en-pcjob" maxlength="30"></div>
+        <div class="field"><label for="en-pcname">PC 名字</label><input class="input" id="en-pcname"></div>
+        <div class="field"><label for="en-pcjob">职业 / 定位</label><input class="input" id="en-pcjob"></div>
       </div>
-      <div class="field"><label for="en-pcnote">角色卡备注</label><textarea class="sm" id="en-pcnote" maxlength="120"></textarea></div>
+      <div class="field"><label for="en-pcnote">角色卡备注</label><textarea class="sm" id="en-pcnote"></textarea></div>
     </div>
 
     <div class="field" id="en-notes-field">
       <label for="en-notes">笔记</label>
-      <textarea id="en-notes" maxlength="600" placeholder="名场面、NPC 名字、埋下的伏笔、下次要补的线索……"></textarea>
+      <textarea id="en-notes" placeholder="名场面、NPC 名字、埋下的伏笔、下次要补的线索……"></textarea>
     </div>
     <div class="field" id="en-log-field">
-      <label for="en-log">Log 节选<span class="charcount" id="en-log-count">0 / 500</span></label>
-      <textarea id="en-log" maxlength="500" placeholder="抄一段当时的记录、名台词或关键线索……（500 字以内）"></textarea>
+      <label for="en-log">Log 节选<span class="charcount" id="en-log-count">0 字</span></label>
+      <textarea id="en-log" placeholder="抄一段当时的记录、名台词或关键线索……（不限字数，换行会原样保留）"></textarea>
     </div>
     <div class="field" id="en-remark-field" hidden>
       <label for="en-remark">备注</label>
-      <textarea id="en-remark" maxlength="600" placeholder="名场面、NPC 名字、下一步要补的线索……"></textarea>
+      <textarea id="en-remark" placeholder="名场面、NPC 名字、下一步要补的线索……"></textarea>
     </div>
   </form>
   <div class="drawer-foot">
@@ -2375,8 +2384,8 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
   </div>
   <form class="drawer-body" id="char-form" autocomplete="off">
     <div class="grid2">
-      <div class="field"><label for="ch-name">名字</label><input class="input" id="ch-name" maxlength="24" placeholder="角色卡上的名字"></div>
-      <div class="field"><label for="ch-job">职业</label><input class="input" id="ch-job" maxlength="30" placeholder="记者、医生、退伍军人…"></div>
+      <div class="field"><label for="ch-name">名字</label><input class="input" id="ch-name" placeholder="角色卡上的名字"></div>
+      <div class="field"><label for="ch-job">职业</label><input class="input" id="ch-job" placeholder="记者、医生、退伍军人…"></div>
     </div>
     <div class="grid2">
       <div class="field"><label for="ch-age">年龄</label><input class="input" id="ch-age" type="number" min="0" max="999" step="1" placeholder="—"></div>
@@ -2417,7 +2426,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
     </div>
     <div class="field">
       <label for="ch-look">外貌</label>
-      <textarea class="sm" id="ch-look" maxlength="200" placeholder="身高、穿着、随身物品、说话习惯…"></textarea>
+      <textarea class="sm" id="ch-look" placeholder="身高、穿着、随身物品、说话习惯…"></textarea>
     </div>
     <div class="sect">
       <label class="sect-label">九维 / CHARACTERISTICS</label>
@@ -2425,16 +2434,16 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
     </div>
     <div class="sect">
       <label class="sect-label">人物背景 / BACKGROUND</label>
-      <div class="field"><label for="ch-traits">特质</label><textarea class="sm" id="ch-traits" maxlength="200"></textarea></div>
-      <div class="field"><label for="ch-important">重要之人</label><textarea class="sm" id="ch-important" maxlength="200"></textarea></div>
-      <div class="field"><label for="ch-secret">难言之隐</label><textarea class="sm" id="ch-secret" maxlength="200"></textarea></div>
-      <div class="field"><label for="ch-bg">个人背景</label><textarea class="sm" id="ch-bg" maxlength="300"></textarea></div>
+      <div class="field"><label for="ch-traits">特质</label><textarea class="sm" id="ch-traits"></textarea></div>
+      <div class="field"><label for="ch-important">重要之人</label><textarea class="sm" id="ch-important"></textarea></div>
+      <div class="field"><label for="ch-secret">难言之隐</label><textarea class="sm" id="ch-secret"></textarea></div>
+      <div class="field"><label for="ch-bg">个人背景</label><textarea class="sm" id="ch-bg"></textarea></div>
     </div>
     <div class="sect">
       <label class="sect-label">技能 / SKILLS</label>
       <div class="field">
         <label for="ch-import">角色卡绑定指令 <span class="charcount">粘贴即自动对应</span></label>
-        <textarea class="sm" id="ch-import" maxlength="1500" placeholder="把角色卡导出的绑定指令粘在这里，例如：
+        <textarea class="sm" id="ch-import" placeholder="把角色卡导出的绑定指令粘在这里，例如：
 .st 力量50 体质60 体型55 敏捷65 外貌60 智力75 意志55 教育70 幸运50 侦查70 图书馆使用65 话术50
 也支持 JSON：{&quot;str&quot;:50,&quot;技能&quot;:{&quot;侦查&quot;:70}}"></textarea>
         <div class="importer">
@@ -2442,7 +2451,7 @@ html[data-glass="on"] .theme-panel{border-color:var(--rule-soft)}
           <span class="importer-hint">九维自动对应，技能按名称·数值整理，解析后仍可手改</span>
         </div>
       </div>
-      <div class="field"><textarea class="sm autogrow" id="ch-skills" maxlength="400" placeholder="解析结果会填到这里，也可以自己写：侦查 70、图书馆使用 65、话术 50…"></textarea></div>
+      <div class="field"><textarea class="sm autogrow" id="ch-skills" placeholder="解析结果会填到这里，也可以自己写：侦查 70、图书馆使用 65、话术 50…"></textarea></div>
     </div>
     <div class="sect">
       <label class="sect-label">关联模组 / LINKED LOG</label>
@@ -2568,6 +2577,27 @@ var PREF_SIDES={
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 关键词标亮：原文写 ==关键词==，渲染时转 <mark> */
+function hlEsc(h){return String(h==null?"":h).replace(/==([^=<>\n]{1,80})==/g,"<mark>$1</mark>");}
+function rich(v){return hlEsc(esc(v));}
+function hlSelection(ta){
+  if(!ta) return false;
+  var v=ta.value||"", s=ta.selectionStart, e=ta.selectionEnd;
+  if(s==null) return false;
+  if(s===e){
+    ta.value=v.slice(0,s)+"=="+v.slice(s);
+    ta.setSelectionRange(s+2,s+2);
+  }else{
+    var sel=v.slice(s,e);
+    var out=/^==[\s\S]*==$/.test(sel)?sel.slice(2,-2):"=="+sel+"==";
+    ta.value=v.slice(0,s)+out+v.slice(e);
+    var pos=s+out.length;
+    ta.setSelectionRange(pos,pos);
+  }
+  ta.dispatchEvent(new Event("input",{bubbles:true}));
+  ta.focus();
+  return true;
+}
 function pad(n){return n<10?"0"+n:String(n);}
 function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function uid(){return "e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -2678,9 +2708,9 @@ function normalizePrefSide(v,cfg){
     var val=x.aftercare&&x.aftercare[f.key];
     if(f.levels.indexOf(val)>=0) d.aftercare[f.key]=val;
   });
-  d.wishes=String((x.wishes==null?"":x.wishes)).slice(0,200);
+  d.wishes=String((x.wishes==null?"":x.wishes));
   d.issueAction=PREF_ISSUE_ACTIONS.indexOf(x.issueAction)>=0?x.issueAction:"";
-  d.notes=String((x.notes==null?"":x.notes)).slice(0,300);
+  d.notes=String((x.notes==null?"":x.notes));
   return d;
 }
 function normalizePref(v){
@@ -3040,10 +3070,10 @@ function normalizeEntry(e){
     party:String(e.party||""),
     notes:String(e.notes||""),
     tags:Array.isArray(e.tags)?e.tags.map(function(t){return String(t).trim();}).filter(Boolean).slice(0,12):[],
-    pcName:String(e.pcName||"").slice(0,24),
-    pcJob:String(e.pcJob||"").slice(0,30),
-    pcNote:String(e.pcNote||"").slice(0,120),
-    log:String(e.log||"").slice(0,500)
+    pcName:String(e.pcName||""),
+    pcJob:String(e.pcJob||""),
+    pcNote:String(e.pcNote||""),
+    log:String(e.log||"")
   };
 }
 function emptyCharStats(){
@@ -3063,9 +3093,9 @@ function normalizeChar(c){
   });
   return {
     id:String(c.id||uid()),
-    name:String(c.name||"").slice(0,24),
-    job:String(c.job||"").slice(0,30),
-    look:String(c.look||"").slice(0,200),
+    name:String(c.name||""),
+    job:String(c.job||""),
+    look:String(c.look||""),
     age:(c.age!=null&&c.age!==""&&isFinite(Number(c.age)))?Math.max(0,Math.min(999,Math.round(Number(c.age)))):null,
     sex:SEX_OPTIONS.indexOf(c.sex)>=0?c.sex:"",
     era:CH_ERAS.indexOf(c.era)>=0?c.era:"1920前后",
@@ -3078,11 +3108,11 @@ function normalizeChar(c){
     fav:!!c.fav,
     dead:!!c.dead,
     stats:st,
-    traits:String(c.traits||"").slice(0,200),
-    important:String(c.important||"").slice(0,200),
-    secret:String(c.secret||"").slice(0,200),
-    bg:String(c.bg||"").slice(0,300),
-    skills:String(c.skills||"").slice(0,400),
+    traits:String(c.traits||""),
+    important:String(c.important||""),
+    secret:String(c.secret||""),
+    bg:String(c.bg||""),
+    skills:String(c.skills||""),
     links:Array.isArray(c.links)?c.links.map(String).slice(0,30):[]
   };
 }
@@ -3196,7 +3226,7 @@ function rowHTML(e){
   var tagHTML=tags.length
     ? '<span class="row-tags">'+tags.map(function(t){return '<span class="row-tag">#'+esc(t)+'</span>';}).join("")+'</span>'
     : '';
-  var logHTML=e.log?'<span class="row-log"><b>LOG</b>'+esc(e.log)+'</span>':'';
+  var logHTML=e.log?'<span class="row-log"><b>LOG</b>'+rich(e.log)+'</span>':'';
   return '<button class="row" type="button" data-edit="'+esc(e.id)+'">'+
     '<span class="row-stamp '+r.cls+'">'+roleStampText(e.role)+'</span>'+
     '<span class="row-body">'+
@@ -3207,7 +3237,7 @@ function rowHTML(e){
       '<span class="row-meta">'+meta.join('')+'</span>'+
       tagHTML+
       logHTML+
-      (e.notes?'<span class="row-notes">'+esc(e.notes)+'</span>':'')+
+      (e.notes?'<span class="row-notes">'+rich(e.notes)+'</span>':'')+
     '</span>'+
   '</button>';
 }
@@ -3301,7 +3331,7 @@ function renderHome(){
   paintAvatar($("#home-avatar"),p.avatar);
   $("#home-name").textContent=p.name||"玩家";
   $("#home-alias").textContent=p.alias?("ALIAS / "+p.alias):"NO ALIAS";
-  $("#home-intro").textContent=p.bio||"还没有写简介，去个人信息页补一句。";
+  $("#home-intro").innerHTML=p.bio?rich(p.bio):"还没有写简介，去个人信息页补一句。";
   $("#home-intro").classList.toggle("empty",!p.bio);
   var kpN=$("#home-kp-count"), plN=$("#home-pl-count");
   if(kpN) kpN.textContent=roleSessions("KP");
@@ -3368,10 +3398,10 @@ function renderPrefPanel(side){
 
   html+='<div class="pref-block"><div class="pref-block-head"><strong>协作与补充</strong><em>COOPERATION</em><span>写给自己和同桌看</span></div>'+
     '<div class="pref-fields">'+
-      '<div class="field"><label for="'+cfg.prefix+'wishes">'+esc(cfg.wishLabel)+'</label><textarea id="'+cfg.prefix+'wishes" data-pref-text="wishes" maxlength="200" placeholder="'+esc(cfg.wishPlace)+'">'+esc(p.wishes)+'</textarea></div>'+
+      '<div class="field"><label for="'+cfg.prefix+'wishes">'+esc(cfg.wishLabel)+'</label><textarea id="'+cfg.prefix+'wishes" data-pref-text="wishes" placeholder="'+esc(cfg.wishPlace)+'">'+esc(p.wishes)+'</textarea></div>'+
       '<div class="field"><label for="'+cfg.prefix+'issue">出现问题时的处理倾向</label><select id="'+cfg.prefix+'issue" data-pref-text="issueAction"><option value="">未设置</option>'+PREF_ISSUE_ACTIONS.map(function(v){return '<option value="'+esc(v)+'"'+(p.issueAction===v?" selected":"")+'>'+esc(v)+'</option>';}).join("")+'</select></div>'+
     '</div>'+
-    '<div class="field"><label for="'+cfg.prefix+'notes">其他补充</label><textarea class="sm" id="'+cfg.prefix+'notes" data-pref-text="notes" maxlength="300" placeholder="脾气、习惯、想提前说清楚的事……">'+esc(p.notes)+'</textarea></div>'+
+    '<div class="field"><label for="'+cfg.prefix+'notes">其他补充</label><textarea class="sm" id="'+cfg.prefix+'notes" data-pref-text="notes" placeholder="脾气、习惯、想提前说清楚的事……">'+esc(p.notes)+'</textarea></div>'+
   '</div>';
 
   box.innerHTML=html;
@@ -4156,8 +4186,8 @@ function dossierHTML(e){
     if(e.pcName) sub.push("PC · "+e.pcName+(e.pcJob?" · "+e.pcJob:""));
     if(e.pcNote) sub.push(e.pcNote);
   }else if(e.pcName){ sub.push("PC · "+e.pcName); }
-  var logBlock=e.log?'<div class="dossier-block"><b>LOG / 记录</b><p>'+esc(e.log)+'</p></div>':'';
-  var noteBlock=e.notes?'<div class="dossier-block note"><b>REMARK / 备注</b><p>'+esc(e.notes)+'</p></div>':'';
+  var logBlock=e.log?'<div class="dossier-block"><b>LOG / 记录</b><p>'+rich(e.log)+'</p></div>':'';
+  var noteBlock=e.notes?'<div class="dossier-block note"><b>REMARK / 备注</b><p>'+rich(e.notes)+'</p></div>':'';
   return '<button class="dossier" type="button" data-edit="'+esc(e.id)+'">'+
     '<div class="dossier-side">'+
       '<span class="state '+statusClass(e.status)+'" title="'+esc(statusHint(e.status))+'">'+esc(e.status)+'</span>'+
@@ -4307,7 +4337,7 @@ function charCardHTML(c){
 }
 function charDossierHTML(c){
   function block(label,val,extra){
-    return '<div class="cdossier-block'+(extra?" "+extra:"")+'"><b>'+label+'</b><p'+(val?"":' class="none"')+'>'+(val?esc(val):"未填写")+'</p></div>';
+    return '<div class="cdossier-block'+(extra?" "+extra:"")+'"><b>'+label+'</b><p'+(val?"":' class="none"')+'>'+(val?rich(val):"未填写")+'</p></div>';
   }
   return '<article class="cdossier'+(c.dead?" dead":"")+'" data-char-id="'+esc(c.id)+'">'+
     charKeyDotHTML(c)+
@@ -4494,9 +4524,57 @@ function parseCardText(raw){
 }
 function autoGrowArea(el){
   if(!el) return;
-  el.style.height="auto";
-  el.style.height=Math.min(280,Math.max(64,el.scrollHeight+2))+"px";
+  var cur=el.offsetHeight||0;
+  if(cur<8) return;                 /* 隐藏时不计算，避免被压成 2px */
+  var want=(el.scrollHeight||0)+2;
+  if(want>cur+1&&want<2200){ el.style.height=want+"px"; }
 }
+function growAreasIn(sel){
+  var box=document.querySelector(sel);
+  if(!box) return;
+  [].forEach.call(box.querySelectorAll("textarea"),function(t){ autoGrowArea(t); });
+}
+/* —— 文本框：输入即长高，选中文字出现「标亮」按钮 —— */
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t&&t.tagName==="TEXTAREA"){ autoGrowArea(t); hlFabHide(); }
+},true);
+var hlFab=null, hlFabEl=null;
+function hlFabHide(){ if(hlFab) hlFab.classList.remove("on"); }
+function hlFabEnsure(){
+  if(hlFab) return hlFab;
+  hlFab=document.createElement("button");
+  hlFab.type="button";
+  hlFab.className="hl-fab";
+  hlFab.textContent="标亮";
+  hlFab.title="把选中的文字标亮（Ctrl+B）";
+  hlFab.addEventListener("mousedown",function(ev){ ev.preventDefault(); });
+  hlFab.addEventListener("click",function(){ var ta=hlFabEl; hlFabHide(); hlSelection(ta); });
+  document.body.appendChild(hlFab);
+  return hlFab;
+}
+function hlFabCheck(){
+  var t=document.activeElement;
+  if(!t||t.tagName!=="TEXTAREA"){ hlFabHide(); return; }
+  var s=t.selectionStart, e=t.selectionEnd;
+  if(s==null||s===e||s===undefined){ hlFabHide(); return; }
+  var r=t.getBoundingClientRect();
+  if(r.bottom<0||r.top>window.innerHeight){ hlFabHide(); return; }
+  var b=hlFabEnsure();
+  b.style.top=Math.max(8,r.top-36)+"px";
+  b.style.left=Math.min(window.innerWidth-84,Math.max(8,r.right-74))+"px";
+  b.classList.add("on");
+  hlFabEl=t;
+}
+document.addEventListener("mouseup",function(){ setTimeout(hlFabCheck,0); });
+document.addEventListener("keyup",function(){ setTimeout(hlFabCheck,0); });
+document.addEventListener("keydown",function(ev){
+  if((ev.ctrlKey||ev.metaKey)&&(ev.key==="b"||ev.key==="B")){
+    var t=document.activeElement;
+    if(t&&t.tagName==="TEXTAREA"){ ev.preventDefault(); hlSelection(t); hlFabHide(); }
+  }
+});
+window.addEventListener("scroll",function(){ hlFabHide(); },true);
 function openChar(id){
   var c=null;
   if(id){ for(var i=0;i<state.chars.length;i++){ if(state.chars[i].id===id){ c=state.chars[i]; break; } } }
@@ -4533,7 +4611,7 @@ function openChar(id){
   document.body.classList.add("charopen");
   $("#char-drawer").removeAttribute("inert");
   $("#char-drawer").setAttribute("aria-hidden","false");
-  setTimeout(function(){ $("#ch-name").focus(); },280);
+  setTimeout(function(){ $("#ch-name").focus(); growAreasIn("#char-drawer"); },280);
 }
 function closeChar(){
   document.body.classList.remove("charopen");
@@ -4551,9 +4629,9 @@ $("#char-form").addEventListener("submit",function(ev){
     st[inp.getAttribute("data-stat")]=v===""?null:Math.max(0,Math.min(99,Math.round(Number(v)||0)));
   });
   var data={
-    name:name.slice(0,24),
-    job:$("#ch-job").value.trim().slice(0,30),
-    look:$("#ch-look").value.trim().slice(0,200),
+    name:name,
+    job:$("#ch-job").value.trim(),
+    look:$("#ch-look").value.trim(),
     age:$("#ch-age").value.trim()===""?null:Math.max(0,Math.min(999,Math.round(Number($("#ch-age").value)||0))),
     sex:chSex,
     era:chEra,
@@ -4567,11 +4645,11 @@ $("#char-form").addEventListener("submit",function(ev){
     key:$("#ch-key").checked,
     fav:$("#ch-fav").checked,
     stats:st,
-    traits:$("#ch-traits").value.trim().slice(0,200),
-    important:$("#ch-important").value.trim().slice(0,200),
-    secret:$("#ch-secret").value.trim().slice(0,200),
-    bg:$("#ch-bg").value.trim().slice(0,300),
-    skills:$("#ch-skills").value.trim().slice(0,400),
+    traits:$("#ch-traits").value.trim(),
+    important:$("#ch-important").value.trim(),
+    secret:$("#ch-secret").value.trim(),
+    bg:$("#ch-bg").value.trim(),
+    skills:$("#ch-skills").value.trim(),
     links:charLinks.slice()
   };
   if(editingChar){
@@ -4613,7 +4691,7 @@ $("#ch-parse").addEventListener("click",function(){
   if(r.skills.length){
     skillN=r.skills.length;
     var txt=r.skills.map(function(p){ return p[0]+" "+p[1]; }).join("、");
-    $("#ch-skills").value=txt.slice(0,400);
+    $("#ch-skills").value=txt;
     autoGrowArea($("#ch-skills"));
   }
   if(r.age!=null) $("#ch-age").value=r.age;
@@ -4768,7 +4846,7 @@ function setRoleFields(role){
 }
 function updateLogCount(){
   var n=($("#en-log").value||"").length;
-  $("#en-log-count").textContent=n+" / 500";
+  $("#en-log-count").textContent=n+" 字";
 }
 function addCustomTag(){
   var input=$("#tag-new"), v=(input.value||"").trim().replace(/^#+/,"").slice(0,10);
@@ -4805,7 +4883,7 @@ function openEntry(id){
   $("#en-pcnote").value=e?e.pcNote:"";
   $("#en-log").value=e?e.log:"";
   $("#en-notes").value=e?e.notes:"";
-  $("#en-remark").value=e?([e.notes,e.log].filter(Boolean).join("\n\n")).slice(0,600):"";
+  $("#en-remark").value=e?([e.notes,e.log].filter(Boolean).join("\n\n")):"";
   draftTags=(e&&e.tags)?e.tags.slice():[];
   renderTagEditor();
   setRoleFields(role);
@@ -4815,7 +4893,7 @@ function openEntry(id){
   document.body.classList.add("drawer-open");
   $("#drawer").removeAttribute("inert");
   $("#drawer").setAttribute("aria-hidden","false");
-  setTimeout(function(){ $("#en-title").focus(); },280);
+  setTimeout(function(){ $("#en-title").focus(); growAreasIn("#drawer"); },280);
 }
 function closeEntry(){
   document.body.classList.remove("drawer-open");
@@ -5008,7 +5086,7 @@ $("#wish-form").addEventListener("submit",function(ev){
   ev.preventDefault();
   var title=$("#wish-name").value.trim();
   if(!title){ toast("给心愿写个模组名"); $("#wish-name").focus(); return; }
-  state.wishes.unshift({id:uid(),title:title.slice(0,60),tendency:$("#wish-tend").value,at:Date.now()});
+  state.wishes.unshift({id:uid(),title:title,tendency:$("#wish-tend").value,at:Date.now()});
   save();
   renderWishes();
   $("#wish-form").hidden=true;
@@ -5581,9 +5659,9 @@ function normClue(c){
   var ids=clueNodeIds(c).slice(0,40);
   return {
     id:String(c.id||uid()),
-    module:String(c.module!=null?c.module:(c.title||"")).slice(0,40),
-    text:String(c.text||"").slice(0,500),
-    people:String(c.people!=null?c.people:(c.source||"")).slice(0,60),
+    module:String(c.module!=null?c.module:(c.title||"")),
+    text:String(c.text||""),
+    people:String(c.people!=null?c.people:(c.source||"")),
     fav:!!c.fav,
     at:Number(c.at)||Date.now(),
     auto:!!c.auto,
@@ -5599,8 +5677,8 @@ function normalizeInvest(o){
       if(!n||!String(n.text||"").trim()) return null;
       return {
         id:String(n.id||uid()),
-        text:String(n.text).slice(0,80),
-        note:String(n.note||"").slice(0,160),
+        text:String(n.text),
+        note:String(n.note||""),
         key:!!n.key,
         parent:n.parent==null?"":String(n.parent),
         x:Math.round(Number(n.x)||0),
@@ -5689,14 +5767,14 @@ function mmCountHits(s,q){
 }
 function mmHi(text,q){
   var raw=String(text||"");
-  if(!q) return esc(raw);
+  if(!q) return hlEsc(esc(raw));
   var low=raw.toLowerCase(), key=q.toLowerCase(), out="", i=0, idx;
   while((idx=low.indexOf(key,i))>=0){
     out+=esc(raw.slice(i,idx))+'<mark>'+esc(raw.slice(idx,idx+key.length))+'</mark>';
     i=idx+key.length;
   }
   out+=esc(raw.slice(i));
-  return out;
+  return hlEsc(out);
 }
 
 function renderInvest(){
@@ -5931,7 +6009,7 @@ function mmAddNode(parentId,text){
     var last=roots.length?mmNodePos(m,roots[roots.length-1]):null;
     y=last?(last.y+96):40;
   }
-  var n={id:uid(),text:String(text||"新节点").slice(0,80),note:"",key:false,parent:parent?parent.id:"",x:Math.round(x),y:Math.round(y),collapsed:false};
+  var n={id:uid(),text:String(text||"新节点"),note:"",key:false,parent:parent?parent.id:"",x:Math.round(x),y:Math.round(y),collapsed:false};
   m.nodes.push(n);
   if(parent&&parent.collapsed) parent.collapsed=false;
   if(m.type==="logic") mmAutoLayout(m);
@@ -5948,7 +6026,7 @@ function mmSyncKeyClue(map,n){
     if(found) map.clues=map.clues.filter(function(c){ return c!==found; });
     return;
   }
-  var text=(n.text+(n.note?"\n"+n.note:"")).slice(0,500);
+  var text=(n.text+(n.note?"\n"+n.note:""));
   if(found){
     found.text=text;
     var ids=clueNodeIds(found);
@@ -5998,10 +6076,10 @@ function closeNodeEdit(discardNew){
 function saveNodeEdit(){
   var m=mmMap(), n=mmNodeById(m,mmView.editId);
   if(!n){ closeNodeEdit(); return; }
-  var text=($("#mm-edit-text").value||"").trim().slice(0,80);
+  var text=($("#mm-edit-text").value||"").trim();
   if(!text){ toast("节点内容不能空"); $("#mm-edit-text").focus(); return; }
   n.text=text;
-  n.note=($("#mm-edit-note").value||"").trim().slice(0,160);
+  n.note=($("#mm-edit-note").value||"").trim();
   n.key=$("#mm-edit-key").checked;
   mmSyncKeyClue(m,n);
 
@@ -6072,7 +6150,7 @@ function renderClues(){
   box.innerHTML=list.map(function(c){
     var ids=clueNodeIds(c), linked=ids.length>0, focused=((mmView.focusClues||[]).indexOf(c.id)>=0), searched=hit(c);
     return '<article class="cluecard'+(c.fav?" fav":"")+(linked?" linked":"")+(focused?" focus":"")+(searched?" search":"")+'" data-clue="'+esc(c.id)+'" draggable="true">'+
-      '<p class="clue-text">'+(searched?mmHi(c.text||"",q).replace(/\n/g,"<br>"):esc(c.text||"").replace(/\n/g,"<br>"))+'</p>'+
+      '<p class="clue-text">'+(searched?mmHi(c.text||"",q).replace(/\n/g,"<br>"):rich(c.text||"").replace(/\n/g,"<br>"))+'</p>'+
       '<span class="clue-src">'+(searched?'<span class="clue-hit">搜到</span>':"")+(focused?'<span class="clue-focus">关联</span>':"")+(c.auto?'<span class="clue-auto">导图</span>':"")+(linked&&!c.auto?'<span class="clue-link">已关联 '+ids.length+' 个节点</span>':"")+esc(c.people?("关键人物："+c.people):"关键人物未记")+'</span>'+
       '<button class="clue-star'+(c.fav?" on":"")+'" type="button" data-clue-fav="'+esc(c.id)+'" title="收藏并置顶">'+(c.fav?"★":"☆")+'</button>'+
       '<button class="clue-rel" type="button" data-clue-relate="'+esc(c.id)+'" title="关联节点，可多选"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.3 9.7l3.4-3.4"/><path d="M8.9 4.6l1.1-1.1a2.7 2.7 0 0 1 3.8 3.8l-1.6 1.6"/><path d="M7.1 11.4l-1.1 1.1a2.7 2.7 0 0 1-3.8-3.8l1.6-1.6"/></svg><span>关联节点'+(ids.length?' <i class="n">'+ids.length+'</i>':"")+'</span></button>'+
@@ -6230,8 +6308,8 @@ $("#clue-cancel").addEventListener("click",function(){ $("#clue-form").hidden=tr
 $("#clue-form").addEventListener("submit",function(e){
   e.preventDefault();
   var m=mmMap(); if(!m) return;
-  var text=($("#clue-text").value||"").trim().slice(0,500);
-  var people=($("#clue-people").value||"").trim().slice(0,60);
+  var text=($("#clue-text").value||"").trim();
+  var people=($("#clue-people").value||"").trim();
   if(!text){ toast("线索内容不能空"); $("#clue-text").focus(); return; }
   if(clueEditId){
     (m.clues||[]).forEach(function(c){
@@ -6433,9 +6511,9 @@ $("#mm-stage").addEventListener("drop",function(e){
 
   var raw=String(clue.text||"").trim();
   var parts=raw.split(/\n/);
-  var text=parts[0].slice(0,80);
-  var note=parts.slice(1).join(" ").trim().slice(0,160);
-  if(!note&&clue.people) note=("关键人物："+clue.people).slice(0,160);
+  var text=parts[0];
+  var note=parts.slice(1).join(" ").trim();
+  if(!note&&clue.people) note=("关键人物："+clue.people);
   if(!text) text="新节点";
 
   var nodeEl=e.target.closest(".mm-node");
