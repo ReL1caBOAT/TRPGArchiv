@@ -1198,13 +1198,14 @@ body.charopen #char-drawer{transform:none}
 
 /* ===== 调查中 ===== */
 .inv-grid{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(200px,var(--clue-w,18.5%));margin-top:16px;border-top:0}
-/* 打开导图：整块右侧全屏铺满（左侧总栏保留） */
+/* 打开导图：真·全屏，左侧总栏也一起让位 */
 #view-invest.map-open.on{
-  position:fixed;left:238px;top:0;right:0;bottom:0;z-index:45;
+  position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;
   display:flex;flex-direction:column;overflow:hidden;
   background:var(--paper);
   animation:none;
 }
+#view-invest.map-open .mm-bar{padding:9px 16px}
 #view-invest.map-open .view-head{display:none}
 #view-invest.map-open .sheet{
   margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
@@ -1217,7 +1218,7 @@ body.charopen #char-drawer{transform:none}
 #view-invest.map-open .inv-left{
   display:flex;flex-direction:column;min-height:0;padding:0;border:0;
 }
-#view-invest.map-open .inv-subhead{display:none}
+#view-invest.map-open .inv-left .inv-subhead{display:none}
 #view-invest.map-open .inv-editor{
   flex:1;min-height:0;display:flex;flex-direction:column;border:0;background:transparent;
 }
@@ -1228,10 +1229,11 @@ body.charopen #char-drawer{transform:none}
 }
 #view-invest.map-open .mm-bar{border-bottom:1px solid var(--rule)}
 body.map-focus{overflow:hidden}
+body.map-focus .rail{z-index:20}
 html[data-glass="on"] #view-invest.map-open.on{
-  background:color-mix(in srgb,var(--paper) 82%,transparent);
-  -webkit-backdrop-filter:blur(22px) saturate(1.1);
-  backdrop-filter:blur(22px) saturate(1.1);
+  background:color-mix(in srgb,var(--paper) 98%,transparent);
+  -webkit-backdrop-filter:blur(26px) saturate(1.1);
+  backdrop-filter:blur(26px) saturate(1.1);
 }
 html[data-glass="on"] #view-invest.map-open .inv-right{
   background:color-mix(in srgb,var(--paper) 62%,transparent);
@@ -6407,7 +6409,7 @@ $("#clue-cancel").addEventListener("click",function(){ $("#clue-form").hidden=tr
   });
   document.addEventListener("pointermove",function(ev){
     if(!drag) return;
-    var maxW=Math.max(240,(window.innerWidth||1200)-238-320);
+    var maxW=Math.max(240,(window.innerWidth||1200)-340);
     var w=Math.round(Math.min(maxW,Math.max(200,drag.w+(drag.x-ev.clientX))));
     grid.style.setProperty("--clue-w",w+"px");
   });
