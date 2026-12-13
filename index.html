@@ -6992,7 +6992,8 @@ function applySizes(){
   var sizes=loadSizes()[map.id]||{};
   Array.prototype.forEach.call(document.querySelectorAll(".mm-node"),function(el){
     var id=el.getAttribute("data-mm-node"), sz=sizes[id];
-    if(sz){ if(sz.w) el.style.width=sz.w+"px"; if(sz.h) el.style.height=sz.h+"px"; }
+    if(sz&&sz.w) el.style.width=sz.w+"px";
+    // 高度不写死，始终随内容自适应，避免长文本被锁成固定高度出滚动条
   });
 }
 var ro=new ResizeObserver(function(entries){
@@ -7003,8 +7004,8 @@ var ro=new ResizeObserver(function(entries){
     var id=el.getAttribute&&el.getAttribute("data-mm-node");
     if(!id) return;
     var w=Math.max(120,Math.round(el.offsetWidth));
-    var h=Math.max(44,Math.round(el.offsetHeight));
-    if(!cur[id]||cur[id].w!==w||cur[id].h!==h){ cur[id]={w:w,h:h}; changed=true; }
+    // 只持久化宽度；高度随内容自适应，不记录固定高度
+    if(!cur[id]||cur[id].w!==w){ cur[id]={w:w}; changed=true; }
   });
   if(!changed) return;
   all[map.id]=cur; saveSizes(all);
