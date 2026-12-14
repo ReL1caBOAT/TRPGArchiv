@@ -1798,6 +1798,7 @@ html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent)
       <button class="btn small ghost" type="button" id="reset-demo">恢复示例</button>
       <button class="btn small red" type="button" id="wipe-btn">清空全部</button>
       <button class="btn small ghost" type="button" id="dl-html">下载 HTML（含当前数据）</button>
+      <a class="btn small ghost" id="prep-board-link" href="https://rel1caboat.github.io/TRPGwork-Vorbereitung/" target="_blank" rel="noopener">备团板</a>
     </div>
     <input type="file" id="import-file" accept="application/json,.json" hidden="">
     <p class="footnote">数据只存在这台浏览器。换设备前请导出 JSON 或下载 HTML；导入时同名档案按新文件覆盖，不会合并。</p>
@@ -6948,6 +6949,7 @@ window.addEventListener("load",function(){
 body:has(#clue-form:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:74;background:rgba(12,10,6,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:none}
 #clue-form textarea{height:150px!important;max-height:150px!important;overflow-y:auto!important;resize:none!important;border-radius:5px!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
 #clue-form input{overflow-wrap:anywhere!important;word-break:break-word!important;border-radius:5px!important}
+#prep-board-link{text-decoration:none!important;align-self:center}
 </style>
 
 <script>
