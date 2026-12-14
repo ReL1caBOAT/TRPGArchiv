@@ -6937,13 +6937,17 @@ window.addEventListener("load",function(){
 
 <!-- ===== 优化补丁：节点可调尺寸 + 线索浮窗 ===== -->
 <style>
-.mm-node{resize:both!important;overflow:auto!important;min-width:120px;min-height:44px;box-sizing:border-box;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
+.mm-node{resize:both!important;overflow:auto!important;min-width:120px;min-height:44px;box-sizing:border-box;white-space:normal;word-break:break-word;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:rgba(143,104,34,.5) transparent}
 .mm-node .mm-text{display:block;width:100%;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 .mm-node .mm-note{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-#clue-form{position:fixed!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;z-index:75;width:min(560px,calc(100vw - 40px))!important;max-height:min(80vh,680px)!important;overflow:auto!important;margin:0!important;padding:22px 24px 20px!important;border:1px solid var(--ink)!important;background:var(--paper-lift)!important;box-shadow:0 40px 100px -40px rgba(0,0,0,.75)!important}
+.mm-node::-webkit-scrollbar{width:8px;height:8px}
+.mm-node::-webkit-scrollbar-track{background:transparent}
+.mm-node::-webkit-scrollbar-thumb{background:rgba(143,104,34,.42);border-radius:8px;border:2px solid var(--paper-lift)}
+.mm-node::-webkit-scrollbar-thumb:hover{background:rgba(143,104,34,.68)}
+#clue-form{position:fixed!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;z-index:75;width:min(560px,calc(100vw - 40px))!important;max-height:min(80vh,680px)!important;overflow:auto!important;margin:0!important;padding:22px 24px 20px!important;border:1px solid var(--ink)!important;border-radius:8px!important;background:var(--paper-lift)!important;box-shadow:0 40px 100px -40px rgba(0,0,0,.75)!important}
 body:has(#clue-form:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:74;background:rgba(12,10,6,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:none}
-#clue-form textarea{height:150px!important;max-height:150px!important;overflow-y:auto!important;resize:none!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
-#clue-form input{overflow-wrap:anywhere!important;word-break:break-word!important}
+#clue-form textarea{height:150px!important;max-height:150px!important;overflow-y:auto!important;resize:none!important;border-radius:5px!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#clue-form input{overflow-wrap:anywhere!important;word-break:break-word!important;border-radius:5px!important}
 </style>
 
 <script>
