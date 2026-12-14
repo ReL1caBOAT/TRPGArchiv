@@ -1,0 +1,55 @@
+{
+  "name": "archive-room-desktop",
+  "version": "1.0.0",
+  "description": "档案室 · CoC 跑团记录桌面版（Electron 壳，加载仓库根目录 index.html）",
+  "main": "main.js",
+  "author": "ReL1caBOAT",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:win:dir": "electron-builder --win nsis --dir"
+  },
+  "devDependencies": {
+    "electron": "^31.7.6",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.archiveroom.app",
+    "productName": "ArchiveRoom",
+    "copyright": "Archive Room",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../index.html",
+        "to": "app/index.html"
+      },
+      {
+        "from": "../icon-192.png",
+        "to": "app/icon-192.png"
+      },
+      {
+        "from": "../icon-512.png",
+        "to": "app/icon-512.png"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "档案室"
+    }
+  }
+}
