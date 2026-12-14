@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>档案室 · 网页版与 Windows 桌面版</title>
-<meta name="description" content="档案室：本地保存的 CoC 跑团记录与调查线索工具。可直接打开网页版，或下载 Windows 桌面版。">
+<title>档案室 · 网页版</title>
+<meta name="description" content="档案室：本地保存的 CoC 跑团记录与调查线索工具，浏览器直接打开即可使用。">
 <meta name="theme-color" content="#0f130f">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -72,7 +72,6 @@
   .seal{width:34px;height:34px;border:1px solid var(--accent);color:var(--accent-bright);display:grid;place-items:center;font-family:var(--mono);font-size:12px;flex:none;border-radius:50%}
   footer{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;border-top:1px solid var(--line);padding-top:20px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#756f62}
   footer a{text-decoration:none;border-bottom:1px solid rgba(154,118,51,.45);padding-bottom:2px}
-  #dlmsg{min-height:18px;margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--accent-bright)}
   @media(max-width:940px){
     .shell{padding:0 20px 28px}
     main{grid-template-columns:1fr;gap:34px;padding:40px 0 42px}
@@ -94,29 +93,24 @@
       <img src="icon-512.png" alt="">
       <div><h2>档案室</h2><p>THE ARCHIVE</p></div>
     </a>
-    <div class="top-meta">PRIVATE DOSSIER / 2026<br>WINDOWS · LOCAL FIRST · V1.0.2</div>
+    <div class="top-meta">PRIVATE DOSSIER / 2026<br>LOCAL FIRST · WEB EDITION</div>
   </header>
 
   <main>
     <section>
       <p class="kicker">COC 跑团记录 · 调查线索 · 本地归档</p>
       <h1>把故事收进<span>自己的档案柜。</span></h1>
-      <p class="lede">模组、角色、场次、线索图和心愿单，集中在一本可以随时翻开的档案。<b>数据只保存在本地</b>，不需要注册，也不需要联网。网页版和桌面版使用同一套记录格式。</p>
+      <p class="lede">模组、角色、场次、线索图和心愿单，集中在一本可以随时翻开的档案。<b>数据只保存在本地</b>，不需要注册，也不需要联网，浏览器打开即用。</p>
 
       <div class="actions">
         <a class="btn primary" href="./">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5M12 3.5C9.6 6 8.4 8.8 8.4 12s1.2 6 3.6 8.5"/></svg>
           打开网页版
         </a>
-        <button class="btn" id="dl" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
-          <span id="dllabel">下载 Windows 版</span>
-        </button>
       </div>
       <div class="under">
-        <span>约 2.3 MB</span><span>安装时可选择目录</span><span>Windows 10 / 11</span>
+        <span>浏览器直接使用</span><span>无需注册</span><span>支持导入 / 导出档案</span>
       </div>
-      <p id="dlmsg" role="status" aria-live="polite"></p>
       <div class="chips">
         <span class="chip">本地存储</span><span class="chip">无需登录</span><span class="chip">离线可用</span><span class="chip">导入 / 导出</span>
       </div>
@@ -134,8 +128,8 @@
   <section class="note">
     <div class="seal">存</div>
     <div>
-      <strong>网页版和桌面版各自保存数据。</strong>
-      <p>两者使用浏览器本地数据库，互不共享。想从一个版本搬到另一个，先在原版里「导出数据」，再在新版里「导入数据」即可。桌面版卸载时不会删除你的记录。</p>
+      <strong>数据只保存在本机浏览器。</strong>
+      <p>记录写入浏览器本地数据库，不上传服务器。换浏览器或设备前，先在页面里「导出数据」，再到新环境「导入数据」即可。</p>
     </div>
   </section>
 
@@ -145,60 +139,6 @@
   </footer>
 </div>
 
-<script>
-(function(){
-  var INSTALLER="./download/ArchiveRoom-Setup.exe";
-  var btn=document.getElementById("dl"), label=document.getElementById("dllabel"), msg=document.getElementById("dlmsg");
-  var busy=false;
 
-  function fallback(){
-    var a=document.createElement("a");
-    a.href=INSTALLER;a.download="ArchiveRoom-Setup.exe";
-    document.body.appendChild(a);a.click();a.remove();
-    msg.textContent="已开始下载，请在浏览器的下载栏查看。";
-  }
-
-  btn.addEventListener("click",async function(){
-    if(busy) return;
-    if(!window.showSaveFilePicker){ fallback(); return; }
-
-    var handle;
-    try{
-      handle=await window.showSaveFilePicker({suggestedName:"ArchiveRoom-Setup.exe"});
-    }catch(err){
-      if(err && err.name==="AbortError"){ msg.textContent="已取消保存。"; }
-      else { msg.textContent="无法打开保存窗口，改为普通下载。"; fallback(); }
-      return;
-    }
-
-    busy=true; btn.disabled=true; label.textContent="准备中…"; msg.textContent="正在连接下载…";
-    var writable=null;
-    try{
-      var res=await fetch(INSTALLER,{cache:"no-store"});
-      if(!res.ok) throw new Error("HTTP "+res.status);
-      var total=Number(res.headers.get("content-length"))||0;
-      writable=await handle.createWritable();
-      var reader=res.body.getReader(), got=0;
-      while(true){
-        var chunk=await reader.read();
-        if(chunk.done) break;
-        await writable.write(chunk.value);
-        got+=chunk.value.length;
-        var pct=total?Math.min(99,Math.round(got/total*100)):0;
-        msg.textContent="正在保存 · "+(got/1048576).toFixed(1)+" MB"+(pct?" · "+pct+"%":"");
-      }
-      await writable.close();
-      msg.textContent="安装包已保存。双击运行，安装时可以选择安装目录。";
-      label.textContent="下载完成";
-    }catch(err){
-      if(writable){ try{ await writable.abort(); }catch(e){} }
-      msg.textContent="下载中断，请重试。";
-      label.textContent="重新下载";
-    }finally{
-      busy=false; btn.disabled=false;
-    }
-  });
-})();
-</script>
 </body>
 </html>

@@ -54,7 +54,7 @@ desktop/
 
 打包完成后：
 
-1. 把 `dist/` 里的安装包复制到仓库 `download/ArchiveRoom-Setup.exe`（覆盖旧的 1.0.2）。
+1. 把 `dist/` 里的安装包复制到仓库 `download/ArchiveRoom-Setup.exe`。
 2. 按需更新根目录 `README.md` 与 `download.html` 里的版本号、体积说明。
 3. 提交并推送到 `main`，GitHub Pages 会自动更新下载链接指向的文件。
 
