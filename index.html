@@ -1744,13 +1744,13 @@ html[data-glass="on"] mark{background:color-mix(in srgb,#f2df9a 74%,transparent)
     </div>
     <div class="rail-meta">
       <div class="rail-tags" id="rail-tags"><span class="tag red">守秘人</span><span class="tag">场次：0 场</span></div>
-      <button class="rail-gear" type="button" id="rail-gear" aria-expanded="true" title="界面与数据设置">
+      <button class="rail-gear" type="button" id="rail-gear" aria-expanded="false" title="界面与数据设置">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.3"></circle><path d="M10 2.4v2M10 15.6v2M2.4 10h2M15.6 10h2M4.6 4.6l1.4 1.4M14 14l1.4 1.4M15.4 4.6L14 6M6 14l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg>
       </button>
     </div>
   </div>
 
-  <div class="rail-settings" id="rail-settings">
+  <div class="rail-settings" id="rail-settings" hidden>
     <div class="rs-head">
       <span>界面与数据</span>
       <button class="rs-close" type="button" id="rs-close" title="关闭">×</button>
@@ -6940,10 +6940,10 @@ window.addEventListener("load",function(){
 .mm-node{resize:both!important;overflow:auto!important;min-width:120px;min-height:44px;box-sizing:border-box;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 .mm-node .mm-text{display:block;width:100%;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 .mm-node .mm-note{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-#iv-right .clue-form{position:fixed!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;z-index:75;width:min(560px,calc(100vw - 40px))!important;max-height:min(80vh,680px)!important;overflow:auto!important;margin:0!important;padding:22px 24px 20px!important;border:1px solid var(--ink)!important;background:var(--paper-lift)!important;box-shadow:0 40px 100px -40px rgba(0,0,0,.75)!important}
-body:has(.clue-form:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:74;background:rgba(12,10,6,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:none}
-#iv-right .clue-form textarea{height:150px!important;max-height:150px!important;overflow-y:auto!important;resize:none!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
-#iv-right .clue-form input{overflow-wrap:anywhere!important;word-break:break-word!important}
+#clue-form{position:fixed!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;z-index:75;width:min(560px,calc(100vw - 40px))!important;max-height:min(80vh,680px)!important;overflow:auto!important;margin:0!important;padding:22px 24px 20px!important;border:1px solid var(--ink)!important;background:var(--paper-lift)!important;box-shadow:0 40px 100px -40px rgba(0,0,0,.75)!important}
+body:has(#clue-form:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:74;background:rgba(12,10,6,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:none}
+#clue-form textarea{height:150px!important;max-height:150px!important;overflow-y:auto!important;resize:none!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#clue-form input{overflow-wrap:anywhere!important;word-break:break-word!important}
 </style>
 
 <script>
@@ -7017,6 +7017,32 @@ function observeAll(){
     el.__mmObs=true; ro.observe(el);
   });
 }
+/* 节点右下角原生 resize 手柄：落在手柄区时放行浏览器原生缩放，避免被整卡拖拽逻辑拦截 */
+function bindResizeGrip(){
+  var stage=document.getElementById("mm-stage");
+  if(!stage||stage.__gripBound) return;
+  stage.__gripBound=true;
+  stage.addEventListener("mousedown",function(e){
+    var node=e.target.closest(".mm-node");
+    if(!node) return;
+    var r=node.getBoundingClientRect();
+    var inGrip=(r.right-e.clientX<=18 && r.bottom-e.clientY<=18);
+    if(inGrip){
+      e.stopPropagation();
+      // 不 preventDefault，把事件交给浏览器原生 resize 手柄
+    }
+  },true);
+}
+
+/* 线索弹窗脱离 #view-invest 的堆叠上下文（fixed+z-index 形成），避免被遮罩/模糊层压在下面 */
+function liftClueForm(){
+  var f=document.getElementById("clue-form");
+  if(!f) return;
+  function move(){ if(!f.hidden && f.parentElement!==document.body){ document.body.appendChild(f); } }
+  move();
+  new MutationObserver(move).observe(f,{attributes:true,attributeFilter:["hidden"]});
+}
+
 function boot(){
   var canvas=document.getElementById("mm-canvas");
   if(!canvas) return;
@@ -7024,6 +7050,8 @@ function boot(){
   new MutationObserver(function(){
     applySizes(); observeAll();
   }).observe(canvas,{childList:true,subtree:true});
+  bindResizeGrip();
+  liftClueForm();
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
 else boot();
