@@ -7048,10 +7048,12 @@ function boot(){
   if(!canvas) return;
   applySizes(); observeAll();
   new MutationObserver(function(){
-    applySizes(); observeAll();
+    applySizes(); observeAll(); bindResizeGrip();
   }).observe(canvas,{childList:true,subtree:true});
   bindResizeGrip();
   liftClueForm();
+  // 兜底：stage 若稍后才就绪，延时再绑一次
+  setTimeout(bindResizeGrip, 300);
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
 else boot();
